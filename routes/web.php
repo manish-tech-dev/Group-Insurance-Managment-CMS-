@@ -1,0 +1,68 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use Illuminate\Support\Facades\Route;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\MainController;
+use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\InsurancePolicyController;
+use App\Http\Controllers\EmployeeDetailController;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect()->intended('/dashboard');
+    }
+    return view('auth.login');
+});
+
+
+Route::middleware(['auth', 'verified', 'role:admin|broker|organization|employee|hr'])
+    ->get('/dashboard', [MainController::class, 'dashboard'])
+    ->name('dashboard');
+    
+
+Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr'])->group(function () {
+    Route::get('/employees/data/{companyId}', [EmployeeDetailController::class, 'getEmployees'])->name('employees.data');
+    Route::get('/employees/preview/{employeeId}', [EmployeeDetailController::class, 'previewEmployee'])->name('employees.preview');
+});
+
+Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
+    // Company Details
+    Route::get('/company/create', [CompanyController::class, 'create'])->name('company.create');
+    Route::post('/company/store', [CompanyController::class, 'store'])->name('company.store');
+    Route::post('/company/getCityState', [CompanyController::class, 'getCityState'])->name('company.getCityState');
+    Route::get('/company/edit/{id}', [CompanyController::class, 'edit'])->name('company.edit');
+    Route::get('/company/preview/{id}', [CompanyController::class, 'preview'])->name('company.preview');
+    
+    // Insurance Policy Plan
+    Route::get('/policy/create/{id}', [InsurancePolicyController::class, 'create'])->name('policyPlan.create');
+    Route::post('/policy/store', [InsurancePolicyController::class, 'store'])->name('policyPlan.store');
+    Route::get('/policy/edit/{id}', [InsurancePolicyController::class, 'edit'])->name('policyPlan.edit');
+    Route::get('/policy/preview/{id}', [InsurancePolicyController::class, 'preview'])->name('policyPlan.preview');
+
+    // Upload Employee Details
+    Route::get('/employee/{id}', [InsurancePolicyController::class, 'createEmployee'])->name('employee.add');
+    Route::post('/employee/import', [EmployeeDetailController::class, 'importEmployeeDetails'])->name('employee.import');
+
+    // Show the page
+    // Route::get('/employee/{id}', [InsurancePolicyController::class, 'createEmployee'])->name('employee.add');
+
+    // Profile
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';

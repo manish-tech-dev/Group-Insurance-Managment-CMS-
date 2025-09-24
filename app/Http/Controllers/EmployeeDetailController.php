@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Http\Controllers;
+use Illuminate\Http\Request;
+use App\Imports\EmployeeDetailExcelImport;
+use App\Exports\ErrorEmployeeDetailExcelExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\EmployeeDetail;
+use App\Models\EmployeeMemberDetail;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Yajra\DataTables\Facades\DataTables;
+class EmployeeDetailController extends Controller
+{
+    public function importEmployeeDetails(Request $request)
+    {
+        $request->validate([
+            'csv_file' => 'required|file|mimes:csv,xlsx,xls',
+        ]);
+
+        $companyId = $request->company_id;
+        $import = new EmployeeDetailExcelImport($companyId);
+        Excel::import($import, $request->file('csv_file'));
+        $uploadedFileName = 'employee_details_'.$companyId.'_'.Auth::user()->id.'_'. time() . '.xlsx';
+        // to store the uploaded file in the public/uploaded_excels folder
+        $request->file('csv_file')->storeAs('uploaded_excels', $uploadedFileName, 'public_uploads');
+
+        if($import->columnError){
+            return response()->json([
+                'success' => false,
+                'status' => 'column_error',
+                'message' => $import->columnErrorMsg,
+                'downloadUrl' => null,
+            ]);
+        }
+        if($import->errors){
+            $errorFileName = 'error_employees_'.$companyId.'_'.Auth::user()->id.'_'. time() . '.xlsx';
+            $export = new ErrorEmployeeDetailExcelExport($import);
+            // to store the error file in the public/error_excels folder
+            Excel::store($export, 'error_excels/' . $errorFileName, 'public_uploads');
+            // Generate public URL for download
+            $downloadUrl = url('error_excels/' . $errorFileName);
+            return response()->json([
+                'success' => false,
+                'status' => 'data_error',
+                'message' => 'Error in importing employee details Excel file',
+                'downloadUrl' => $downloadUrl,
+            ]);
+        }else{
+            foreach($import->validRows as $row){
+                try{
+                    DB::transaction(function() use ($row,$companyId,$uploadedFileName){
+                        $name = $row['name'];
+                        $email = $row['email'];
+                        $phone = $row['phone'];
+                        $gender = $row['gender'];
+                        $dob = $row['dob'];
+                        $employeeId = $row['employeeid'];
+                        $relationship = $row['relationship'];
+                        $policyStartDate = $row['policy_start_date'];
+                        $policyEndDate = $row['policy_end_date'];
+                        $uhid = $row['uhid'];
+                        $sumInsured = $row['sum_insured'];
+                        
+                        $user = new User();
+                        $user->name = $name;
+                        $user->email = $email;
+                        $user->contact_no = $phone;
+                        $user->gender =  config('constant.gender_type')[$gender];
+                        $user->dob = $dob;
+                        $user->role_id = 4;
+                        $user->password = Hash::make('emp123');
+                        $user->save();
+
+                        if($relationship && strtolower($relationship) == 'self'){
+                            $employeeDetail = EmployeeDetail::create([
+                                'company_id' => $companyId,
+                                'user_id' => $user->id,
+                                'employee_id' => $employeeId,
+                                'policy_start_date' => $policyStartDate,
+                                'policy_end_date' => $policyEndDate,
+                                'uhid' => $uhid,
+                                'sum_insured' => $sumInsured,
+                                'uploaded_file_name' => $uploadedFileName,
+                            ]);
+                        }
+                        if($relationship && strtolower($relationship) != 'self'){
+                            $employeeMemberDetail = EmployeeMemberDetail::create([
+                                'user_id' => $user->id,
+                                'employee_id' => $employeeId,
+                                'relationship' => strtolower($relationship),
+                                'policy_start_date' => $policyStartDate,
+                                'policy_end_date' => $policyEndDate,
+                                'uhid' => $uhid,
+                                'sum_insured' => $sumInsured
+                            ]);
+                        }
+                    });
+                }catch(\Exception $e){
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'failed to save import employee details',
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+            return response()->json([
+                'success' => true,
+                'message' => 'Employee details imported successfully',
+            ]);
+        }
+
+    }
+
+    
+    public function getEmployees($companyId)
+    {
+        $employeeDetails = EmployeeDetail::with('user')
+            ->select('employee_details.*')
+            ->where('company_id', $companyId);
+
+        return DataTables::eloquent($employeeDetails)
+            ->addColumn('user_name', fn($employeeDetail) => $employeeDetail->user->name ?? '-')
+            ->addColumn('user_email', fn($employeeDetail) => $employeeDetail->user->email ?? '-')
+            ->addColumn('user_contact_no', fn($employeeDetail) => $employeeDetail->user->contact_no ?? '-')
+            ->addColumn('user_gender', fn($employeeDetail) => $employeeDetail->user->gender ?? '-')
+            ->addColumn('user_dob', fn($employeeDetail) => $employeeDetail->user->dob ?? '-')
+            ->addColumn('policy_start_date', fn($employeeDetail) => $employeeDetail->policy_start_date ?? '-')
+            ->addColumn('policy_end_date', fn($employeeDetail) => $employeeDetail->policy_end_date ?? '-')
+            ->addColumn('uhid', fn($employeeDetail) => $employeeDetail->uhid ?? '-')
+            ->addColumn('sum_insured', fn($employeeDetail) => $employeeDetail->sum_insured ?? '-')
+            ->addColumn('actions', function($employeeDetail) {
+                return '
+                     <a href="'.route('employees.preview', $employeeDetail->user_id).'" class="action-link preview" value="'.$employeeDetail->user_id.'">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        Preview
+                    </a>
+                       <a href="#" class="action-link edit" value="'.$employeeDetail->user_id.'">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            Edit
+                        </a>
+                    <a href="#" class="action-link trash" value="'.$employeeDetail->user_id.'">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3,6 5,6 21,6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        Trash
+                    </a>
+                ';
+            })
+            ->rawColumns(['actions']) 
+            ->filterColumn('user_name', function($query, $keyword) {
+                $query->whereHas('user', function($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('user_email', function($query, $keyword) {
+                $query->whereHas('user', function($q) use ($keyword) {
+                    $q->where('email', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('user_gender', function($query, $keyword) {
+                $query->whereHas('user', function($q) use ($keyword) {
+                    $q->where('gender', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('user_dob', function($query, $keyword) {
+                $query->whereHas('user', function($q) use ($keyword) {
+                    $q->where('dob', 'like', "%{$keyword}%");
+                });
+            })
+            ->make(true);
+    }
+
+    public function previewEmployee($employeeId)
+    {
+        if(!$employeeId){
+            abort(404, 'Invalid employee ID');
+        }
+        $employeeDetail = EmployeeDetail::
+        select('id','user_id', 'company_id', 'employee_id', 'policy_start_date', 'policy_end_date', 'uhid', 'sum_insured')
+        ->with([
+            'company' => function($query){
+                $query->select('id','insurance_plan_id','company_name','company_address','pin_code','city','state','company_phone','industry_id')
+                ->with('industryType:id,industry_name')
+                ->with('insurancePlan',function($query){
+                    $query->select('id','premium_amount','policy_number','policy_type','insurer_id','tpa_id')
+                    ->with('insurer:id,insurer_name')
+                    ->with('tpa:id,tpa_name');
+                });
+            }
+        ])
+        ->with('user:id,name,email,contact_no,gender,dob')
+        ->where('user_id', $employeeId)->first();
+        if(!$employeeDetail){
+            abort(404, 'Employee not found');
+        }
+        return view('preview-employee-information', compact('employeeDetail'));
+    }
+
+}
