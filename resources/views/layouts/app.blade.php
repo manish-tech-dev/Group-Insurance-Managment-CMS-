@@ -15,7 +15,7 @@
         
         <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-        <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+        {{-- <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script> --}}
         <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
         
         <!-- Toastr CSS -->
@@ -24,6 +24,7 @@
         <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
         <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css">
         
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
         <!-- Scripts -->
         <link rel="stylesheet" href="{{ asset('css/style.css') }}">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -65,6 +66,215 @@
             </main>
         </div>
         
+        <style>
+            .toast {
+                width: 400px !important;   /* set custom width */
+                max-width: 100%; /* prevent overflow on small screens */
+            }
+
+            .employee-table {
+                width: 100% !important;
+            }
+            .server-side-table-renderer .dataTables_wrapper .dataTables_filter input {
+                border: 1px solid #d1d5db;
+                border-radius: 6px;
+                padding: 8px 30px;
+                font-size: 14px;
+                background-color: white;
+                margin-left: 8px;
+                width: 250px;
+                transition: all 0.2s ease;
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_filter input:focus {
+                outline: none;
+                border-color: #6a5acd;
+                box-shadow: 0 0 0 3px rgba(106, 90, 205, 0.1);
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_filter input::placeholder {
+                color: #9ca3af;
+                font-size: 14px;
+            }
+
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_filter::before {
+                display: none;
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_filter{
+                position: absolute !important;
+                right: 0px;
+                top: -52px;
+            }
+            .server-side-table-renderer .dataTables_wrapper .dataTables_paginate {
+                float: right;
+                text-align: right;
+                margin-bottom: 20px;
+                margin-top: 5px;
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_paginate .paginate_button {
+                padding: 8px 12px;
+                margin: 0 2px;
+                border: 1px solid #d1d5db;
+                border-radius: 6px;
+                background: white;
+                color: #374151;
+                text-decoration: none;
+                font-size: 14px;
+                transition: all 0.2s ease;
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+                background: #f3f4f6;
+                border-color: #9ca3af;
+                color: #374151;
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+                background: #6a5acd;
+                border-color: #6a5acd;
+                color: white;
+            }
+
+            .server-side-table-renderer .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+                background: #f9fafb;
+                color: #9ca3af;
+                cursor: not-allowed;
+            }
+
+            .server-side-table-renderer .employee-table thead th:first-child {
+                padding-left: 24px !important;
+            }
+            .server-side-table-renderer .employee-table tbody td:first-child {
+                padding-left: 24px !important;
+            }
+            div.server-side-table-renderer .dataTables_wrapper div.dataTables_info {
+                padding-left: 24px !important;
+            }
+            div.server-side-table-renderer .dataTables_wrapper div.dataTables_filter,
+            div.dataTables_wrapper div.dataTables_paginate{
+                padding-right: 24px !important;
+            }
+            .server-side-table-renderer .dataTables_length{
+                display: none;
+            }
+            .server-side-table-renderer .dataTables_filter{
+                position: absolute !important;
+                right: 0px;
+                bottom: 360px;
+            }
+
+            .employee-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .employee-table thead {
+            background-color: #f8f9fa;
+        }
+
+        .employee-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e9ecef;
+            font-size: 12px;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .employee-table th.sortable {
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+        }
+
+        .employee-table th.sortable:hover {
+            background-color: #e9ecef;
+        }
+        
+            .employee-table td {
+                padding: 12px 16px;
+                border-bottom: 1px solid #f1f3f4;
+                color: #555;
+                font-size: 13px;
+                white-space: nowrap;
+            }
+
+        .employee-table tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .employee-table tbody tr:nth-child(odd) {
+            background-color: white;
+        }
+
+        .employee-table tbody tr:hover {
+            background-color: #e3f2fd !important;
+        }
+
+        .employee-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Owner Link Styles */
+        .employee-table .owner-link {
+            color: #6a5acd;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .employee-table .owner-link:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+
+        /* Actions Column Styles */
+        .employee-table .actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .employee-table .action-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: #6a5acd;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .employee-table .action-link:hover {
+            color: #5a4fcf;
+            text-decoration: none;
+        }
+
+        .employee-table .action-link svg {
+            flex-shrink: 0;
+        }
+
+        /* Sort States */
+        .employee-table th.sort-asc .sort-icon:first-child {
+            color: #6a5acd;
+        }
+
+        .employee-table th.sort-desc .sort-icon:last-child {
+            color: #6a5acd;
+        }
+        .employee-table {
+            background-color: #f8f9fa;
+        }
+        </style>
         <!-- Toastr JS -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
         

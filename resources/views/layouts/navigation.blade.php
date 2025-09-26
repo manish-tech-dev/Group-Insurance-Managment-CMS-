@@ -6,7 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a class="nav-link" href="javascript:void(0)">
-                        <img src="https://demo.backpackforlaravel.com/assets/img/backpack_logo.svg" class="project-logo" style="width: 142px; height: auto;" alt="Backpack for Laravel">
+                        <img src="{{ asset('/images/fondostech_logo.webp') }}" class="project-logo" style="width: 142px; height: auto;" alt="Backpack for Laravel">
                     </a>
                 </div>
 

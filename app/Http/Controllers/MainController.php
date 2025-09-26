@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\CompanyDetail;
 use App\Http\Controllers\EmployeeDetailController;
+use App\Http\Controllers\CompanyController;
 class MainController extends Controller
 {
 
@@ -16,32 +17,23 @@ class MainController extends Controller
         }
         
         $role = Auth::user()->role->name; 
-
-        $roleViews = [
-            'admin'        => 'admin.dashboard',
-            'organization' => 'organization.dashboard',
-            'hr'           => 'hr.dashboard',
-            'employee'     => 'employee.dashboard',
-        ];
-        
         if($role == 'broker'){
             $companyDetails = CompanyDetail::with('user', 'industryType')->get();
             return view('broker.dashboard', compact('companyDetails'));
         }
         if($role == 'organization'){
             $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('user_id', Auth::user()->id)->first(); 
-            $companyId = $companyDetails->id;   
+            $companyId = $companyDetails->id;
             return view('organization.dashboard', compact('companyDetails', 'companyId'));
         }
         if($role == 'employee'){
-            $employeeDetails = new EmployeeDetailController();
-            $employeeDetails = $employeeDetails->previewEmployee(Auth::user()->id);
-            $employeeId = $employeeDetails->id;   
+            $employeeDetail = new EmployeeDetailController();
+            $employeeDetail = $employeeDetail->getPreviewEmployeeDetails(Auth::user()->id);
             return view('preview-employee-information', compact('employeeDetail'));
         }
         
-        if(isset($roleViews[$role])){
-            return view($roleViews[$role]);
+        if($role == 'hr'){
+            return view('hr.dashboard');
         }
         
         return abort(403, 'Unauthorized');

@@ -33,10 +33,16 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|employee|
     ->name('dashboard');
     
 
-Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr'])->group(function () {
-    Route::get('/employees/data/{companyId}', [EmployeeDetailController::class, 'getEmployees'])->name('employees.data');
-    Route::get('/employees/preview/{employeeId}', [EmployeeDetailController::class, 'previewEmployee'])->name('employees.preview');
-});
+    Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employee'])->group(function () {
+        Route::get('/employees/data/{companyId}', [EmployeeDetailController::class, 'getEmployees'])->name('employees.data');
+        Route::get('/employees/preview/{employeeId}', [EmployeeDetailController::class, 'previewEmployee'])->name('employees.preview');
+    });
+
+    Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {
+        Route::post('/hr/create', [CompanyController::class, 'createHrAccount'])->name('hr.create');
+        Route::post('/hr/store', [CompanyController::class, 'storeHrAccount'])->name('hr.store');
+        Route::get('/hr/data/{companyId}', [CompanyController::class, 'getHrContent'])->name('hr.data');
+    });
 
 Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
     // Company Details
@@ -45,6 +51,7 @@ Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
     Route::post('/company/getCityState', [CompanyController::class, 'getCityState'])->name('company.getCityState');
     Route::get('/company/edit/{id}', [CompanyController::class, 'edit'])->name('company.edit');
     Route::get('/company/preview/{id}', [CompanyController::class, 'preview'])->name('company.preview');
+    Route::get('/company/data', [CompanyController::class, 'getCompanyContent'])->name('company.data');
     
     // Insurance Policy Plan
     Route::get('/policy/create/{id}', [InsurancePolicyController::class, 'create'])->name('policyPlan.create');
@@ -55,9 +62,6 @@ Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
     // Upload Employee Details
     Route::get('/employee/{id}', [InsurancePolicyController::class, 'createEmployee'])->name('employee.add');
     Route::post('/employee/import', [EmployeeDetailController::class, 'importEmployeeDetails'])->name('employee.import');
-
-    // Show the page
-    // Route::get('/employee/{id}', [InsurancePolicyController::class, 'createEmployee'])->name('employee.add');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -568,13 +568,13 @@
                                 let html = `<span style="font-size: 12px;">Error in Employee Details Excel file : <a href="${downloadUrl}" download style="color: #007bff; font-size: 12px;">Download</a></span>`;
                                 document.getElementById('downloadErrorEmployeeDetails').innerHTML = html;
                             }
-                            uploadBtn.disabled = false;
+                            uploadBtn.disabled = true;
                         }
                     },
                     error: function(xhr, status, error) {
                         console.error('Error:', error);
                         toastr.error(error);
-                        uploadBtn.disabled = false;
+                        uploadBtn.disabled = true;
                     },beforeSend: function() {
                         uploadBtn.disabled = true;
                         $("#spinner-loader").show();

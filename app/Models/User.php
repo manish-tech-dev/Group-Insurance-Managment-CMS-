@@ -60,4 +60,9 @@ class User extends Authenticatable
         }
         return $this->role?->name === $role;
     }
+
+    public function employeeDetail()
+    {
+        return $this->hasOne(EmployeeDetail::class, 'user_id', 'id');
+    }
 }

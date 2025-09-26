@@ -1,108 +1,18 @@
 <?php 
-    $companyId = $companyId ?? null;
+    $companyBase64Id = $companyBase64Id ?? null;
 ?>
 <table class="employee-table" id="employees-table">
     <thead>
         <tr>
-            <th>
-                <span>NAME</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-            <th>
-                <span>EMAIL</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-            <th>
-                <span>CONTACT NO</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-            <th>
-                <span>GENDER</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-            <th>
-                <span>DOB</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-            <th>
-                <span>POLICY START DATE</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-             <th>
-                 <span>POLICY END DATE</span>
-                 <div class="sort-icons">
-                     <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                         <polyline points="18,15 12,9 6,15"></polyline>
-                     </svg>
-                     <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                         <polyline points="6,9 12,15 18,9"></polyline>
-                     </svg>
-                 </div>
-             </th>
-             <th>
-                <span>UHID</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
-            <th>
-                <span>SUM INSURED</span>
-                <div class="sort-icons">
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="18,15 12,9 6,15"></polyline>
-                    </svg>
-                    <svg class="sort-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="6,9 12,15 18,9"></polyline>
-                    </svg>
-                </div>
-            </th>
+            <th><span>NAME</span></th>
+            <th><span>EMAIL</span></th>
+            <th><span>CONTACT NO</span></th>
+            <th><span>GENDER</span></th>
+            <th><span>DOB</span></th>
+            <th><span>POLICY START DATE</span></th>
+            <th><span>POLICY END DATE</span></th>
+            <th><span>UHID</span></th>
+            <th><span>SUM INSURED</span></th>
             <th>ACTIONS</th>
         </tr>
     </thead>
@@ -115,7 +25,23 @@
             processing: true,
             serverSide: true,
             pageLength: 5, // show 5 records per page
-            ajax: "{{ route('employees.data', $companyId) }}",
+            ajax: "{{ route('employees.data', $companyBase64Id) }}",
+            language: {
+                search: "",
+                searchPlaceholder: "Search employees...",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "No entries found",
+                infoFiltered: "(filtered from _MAX_ total entries)",
+                processing: "Loading...",
+                emptyTable: "No employees found",
+                paginate: {
+                    first: "First",
+                    last: "Last",
+                    next: "Next",
+                    previous: "Previous"
+                }
+            },
             columns: [
                 { data: 'user_name', name: 'user_name' },
                 { data: 'user_email', name: 'user_email' },

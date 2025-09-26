@@ -30,7 +30,7 @@ class ErrorEmployeeDetailExcelExport implements FromCollection, WithHeadings, Wi
                     $errorsVal = is_string($errors[$key]) ? $errors[$key] : 'Error';
                 }
             }else{
-                $errorsVal =  'Success';
+                $errorsVal =  'Correct';
             }
             $res['Status'] = $errorsVal;
             $finalData[] = $res;
