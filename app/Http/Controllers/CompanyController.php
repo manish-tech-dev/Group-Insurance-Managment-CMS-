@@ -27,13 +27,13 @@ class CompanyController extends Controller
 
     public function index()
     {
-        $companyDetails = CompanyDetail::with('user')->with('industryType')->get();
+        $companyDetails = CompanyDetail::with('user')->with('industryType')->get()->orderBy('created_at', 'desc');
         return view('broker-dashboard', compact('companyDetails'));
     }
 
     public function getCompanyContent()
     {
-        $companyDetails = CompanyDetail::with('user')->with('industryType');
+        $companyDetails = CompanyDetail::with('user')->with('industryType')->orderBy('created_at', 'desc');
         return DataTables::eloquent($companyDetails)
             ->addColumn('company_name', fn($companyDetail) => strtoupper($companyDetail->company_name) ?? '-')
             ->addColumn('industry_type', fn($companyDetail) => strtoupper($companyDetail->industryType?->industry_name) ?? '-')
@@ -41,7 +41,32 @@ class CompanyController extends Controller
             ->addColumn('company_phone', fn($companyDetail) => $companyDetail->company_phone ?? '-')
             ->addColumn('company_email', fn($companyDetail) => $companyDetail->company_email ?? '-')
             ->addColumn('pin_code', fn($companyDetail) => $companyDetail->pin_code ?? '-')
-            ->addColumn('action', fn($companyDetail) => $companyDetail->action ?? '-')
+            ->addColumn('action', function($companyDetail) {
+                $companyId = base64_encode($companyDetail->id);
+                $insurancePlanId = $companyDetail->insurance_plan_id 
+                    ? base64_encode($companyDetail->insurance_plan_id) 
+                    : null;
+        
+                $html = '
+                    <a href="'.route('company.preview', $companyId).'" class="action-link preview" value="'.$companyDetail->id.'"><i class="bi bi-eye"></i> Preview</a>
+                    <a href="'.route('company.edit', $companyId).'" class="action-link edit" value="'.$companyDetail->id.'"><i class="bi bi-pencil"></i> Edit</a>
+                ';
+        
+                if ($companyDetail->insurance_plan_id) {
+                    $html .= '
+                        <a href="'.route('policyPlan.edit', $insurancePlanId).'" class="action-link edit" value="'.$companyDetail->id.'"><i class="bi bi-pencil"></i> Edit Plan</a>
+                        <a href="'.route('policyPlan.preview', $insurancePlanId).'" class="action-link preview" value="'.$companyDetail->id.'"><i class="bi bi-eye"></i> View Plan</a>
+                        <a href="'.route('employee.add', $companyId).'" class="action-link add" value="'.$companyDetail->id.'"><i class="bi bi-plus"></i> Add Employee</a>
+                    ';
+                } else {
+                    $html .= '
+                        <a href="'.route('policyPlan.create', $companyId).'" class="action-link add" value="'.$companyDetail->id.'"><i class="bi bi-plus"></i> Add Plan</a>
+                    ';
+                }
+        
+                return $html;
+            })
+            ->rawColumns(['action'])
             ->filterColumn('company_name', function($query, $keyword) {
                 $query->where('company_name', 'like', "%{$keyword}%");
             })

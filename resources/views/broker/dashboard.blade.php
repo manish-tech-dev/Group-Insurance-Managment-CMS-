@@ -133,6 +133,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 10px 0;
+            /* margin-bottom: 20px; */
             border-radius: 4px;
         }
 
@@ -213,6 +214,58 @@
                     </div>
                     <div>
                         <div class="table-container">
+                            {{-- <table class="custom-table" id="roles-table">
+                                <thead>
+                                    <tr>
+                                        <th>COMPANY NAME</th>
+                                        <th>INDUSTRY TYPE</th>
+                                        <th>EMPLOYEE TYPE</th>
+                                        <th>CONTACT NO.</th>
+                                        <th>EMAIL</th>
+                                        <th>PIN CODE</th>
+                                        <th>ACTIONS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($companyDetails as $companyDetail)
+                                    <?php 
+                                    // $companyId = base64_encode($companyDetail->id); 
+                                    // $insurancePlanId = $companyDetail->insurance_plan_id 
+                                    // ? base64_encode($companyDetail->insurance_plan_id) 
+                                    // : null;
+
+                                    ?>
+                                    <tr>
+                                        <td>
+                                            <a href="javascript:void(0)">{{ ucwords($companyDetail->company_name) }}</a>
+                                        </td>
+                                        <td><?php
+                                            // if($companyDetail->industry_type=='it/bpo'){
+                                            //     echo 'IT/BPO';
+                                            // }else{
+                                            //     echo strtoupper($companyDetail->industryType?->industry_name);
+                                            // }
+                                            ?>
+                                        </td>
+                                        <td>{{ strtoupper($companyDetail->employee_type) }}</td>
+                                        <td>{{ $companyDetail->company_phone }}</td>
+                                        <td>{{ $companyDetail->user?->email }}</td>
+                                        <td>{{ $companyDetail->pin_code }}</td>
+                                        <td>
+                                            <a href="{{ route('company.preview', $companyId) }}"><i class="bi bi-eye"></i> Preview</a>
+                                            <a href="{{ route('company.edit', $companyId) }}"><i class="bi bi-pencil"></i> Edit</a>
+                                            @if($companyDetail->insurance_plan_id)
+                                            <a href="{{ route('policyPlan.edit',  $insurancePlanId) }}"><i class="bi bi-pencil"></i> Edit Plan</a>
+                                            <a href="{{ route('policyPlan.preview', $insurancePlanId) }}"><i class="bi bi-eye"></i> View Plan</a>
+                                            <a href="{{ route('employee.add', $companyId) }}"><i class="bi bi-plus"></i>Add Employee</a>
+                                            @else
+                                            <a href="{{ route('policyPlan.create', $companyId) }}"><i class="bi bi-plus"></i> Add Plan</a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table> --}}
                             <div class="tab-content">
                                 <div class="tab-panel">
                                    <div style="padding: 24px 0px 0px 24px;">
@@ -220,10 +273,10 @@
                                            <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
                                                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
                                            </svg>
-                                           Company Management
+                                           Employee Management
                                        </div>
                                        <div class="tab-panel-subtitle">
-                                           Manage and view all companies associated with this broker
+                                           Manage and view all employees associated with this company
                                        </div>
                                    </div>
                                     

@@ -414,11 +414,13 @@
                     <div class="preview-section">
                         <div class="preview-title d-flex justify-content-between align-items-center">
                             <h3 class="">{{ $companyDetails?->company_name ?? 'N/A' }}</h3>
-                            {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
-                            <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
-                                <i class="bi bi-plus"></i>Add HR Account
-                            </a>
-                            
+
+                            @if(Auth::user()->role->name == 'organization')
+                                {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
+                                <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
+                                    <i class="bi bi-plus"></i>Add HR Account
+                                </a>
+                            @endif                            
                         </div>
                         @if ($companyDetails)
                             <div class="preview-card">
@@ -480,6 +482,7 @@
             </div>
              <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg" style="margin-top: 20px;">
                  <div class="card-container">
+                    @if(Auth::user()->role->name == 'organization')
                      <!-- Tab Navigation -->
                      <div class="tab-navigation">
                          <ul class="tab-list">
@@ -501,6 +504,7 @@
                              </li>
                          </ul>
                      </div>
+                     @endif
 
                      <!-- Tab Content -->
                      <div class="tab-content active" id="employees-tab">
@@ -524,7 +528,7 @@
                              </div>
                          </div>
                      </div>
-
+                     @if(Auth::user()->role->name == 'organization')
                      <div class="tab-content" id="hr-tab">
                          <div class="tab-panel">
                             <div style="padding: 24px 0px 0px 24px;">
@@ -545,6 +549,7 @@
                              </div>
                          </div>
                      </div>
+                     @endif
                  </div>
              </div>
         </div>

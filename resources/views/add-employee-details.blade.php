@@ -332,6 +332,7 @@
 
     <?php 
         $companyId = $companyId ?? null;
+        $companyBase64Id = $companyId ? base64_encode($companyId) : null;
     ?>
     <div class="main-dashboard">
         <div class="sm:px-4 lg:px-4" style="padding: 1rem 3.0rem;">
@@ -479,13 +480,35 @@
                 </div>
             </div>
              <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg" style="margin-top: 20px;">
-                 <div class="">
+                 {{-- <div class="">
                         <div class="table-preview">
                            <div class="table-container">
-                                @include('employee_details_listing', compact('companyDetails'))
+                                @include('employee_details_listing', compact('companyBase64Id'))
                            </div>
                        </div>
-                 </div>
+                 </div> --}}
+                   <!-- Tab Content -->
+                   <div class="tab-content active" id="employees-tab">
+                    <div class="tab-panel">
+                       <div style="padding: 24px 0px 0px 24px;">
+                           <div class="tab-panel-title">
+                               <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                   <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                               </svg>
+                               Employee Management
+                           </div>
+                           <div class="tab-panel-subtitle">
+                               Manage and view all employees associated with this company
+                           </div>
+                       </div>
+                        
+                        <div class="table-preview">
+                            <div class="table-container server-side-table-renderer">
+                                @include('employee_details_listing', compact('companyBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+                </div>
              </div>
         </div>
     </div>

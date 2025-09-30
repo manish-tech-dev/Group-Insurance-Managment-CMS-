@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\CompanyDetail;
 use App\Http\Controllers\EmployeeDetailController;
 use App\Http\Controllers\CompanyController;
+use App\Models\EmployeeDetail;
 class MainController extends Controller
 {
 
@@ -33,7 +34,12 @@ class MainController extends Controller
         }
         
         if($role == 'hr'){
-            return view('hr.dashboard');
+            $companyId = EmployeeDetail::where('user_id', Auth::user()->id)->where('is_hr', true)->value('company_id');
+            if(!$companyId){
+                abort(404, 'Company not found');
+            }
+            $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('id', $companyId)->first(); 
+            return view('organization.dashboard', compact('companyDetails', 'companyId'));
         }
         
         return abort(403, 'Unauthorized');
