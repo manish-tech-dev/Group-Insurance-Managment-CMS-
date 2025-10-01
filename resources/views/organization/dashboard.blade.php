@@ -415,12 +415,12 @@
                         <div class="preview-title d-flex justify-content-between align-items-center">
                             <h3 class="">{{ $companyDetails?->company_name ?? 'N/A' }}</h3>
 
-                            @if(Auth::user()->role->name == 'organization')
+                            @can('isOrganization')
                                 {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
                                 <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
                                     <i class="bi bi-plus"></i>Add HR Account
                                 </a>
-                            @endif                            
+                            @endcan                            
                         </div>
                         @if ($companyDetails)
                             <div class="preview-card">

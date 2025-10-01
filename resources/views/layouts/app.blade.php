@@ -172,33 +172,33 @@
             background-color: white;
             font-size: 13px;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
+            }
 
-        .employee-table thead {
-            background-color: #f8f9fa;
-        }
+            .employee-table thead {
+                background-color: #f8f9fa;
+            }
 
-        .employee-table th {
-            padding: 12px 16px;
-            text-align: left;
-            font-weight: 600;
-            color: #333;
-            border-bottom: 2px solid #e9ecef;
-            font-size: 12px;
-            white-space: nowrap;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
+            .employee-table th {
+                padding: 12px 16px;
+                text-align: left;
+                font-weight: 600;
+                color: #333;
+                border-bottom: 2px solid #e9ecef;
+                font-size: 12px;
+                white-space: nowrap;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
 
-        .employee-table th.sortable {
-            cursor: pointer;
-            position: relative;
-            user-select: none;
-        }
+            .employee-table th.sortable {
+                cursor: pointer;
+                position: relative;
+                user-select: none;
+            }
 
-        .employee-table th.sortable:hover {
-            background-color: #e9ecef;
-        }
+            .employee-table th.sortable:hover {
+                background-color: #e9ecef;
+            }
         
             .employee-table td {
                 padding: 12px 16px;
@@ -208,72 +208,72 @@
                 white-space: nowrap;
             }
 
-        .employee-table tbody tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
+            .employee-table tbody tr:nth-child(even) {
+                background-color: #f8f9fa;
+            }
 
-        .employee-table tbody tr:nth-child(odd) {
-            background-color: white;
-        }
+            .employee-table tbody tr:nth-child(odd) {
+                background-color: white;
+            }
 
-        .employee-table tbody tr:hover {
-            background-color: #e3f2fd !important;
-        }
+            .employee-table tbody tr:hover {
+                background-color: #e3f2fd !important;
+            }
 
-        .employee-table tbody tr:last-child td {
-            border-bottom: none;
-        }
+            .employee-table tbody tr:last-child td {
+                border-bottom: none;
+            }
 
-        /* Owner Link Styles */
-        .employee-table .owner-link {
-            color: #6a5acd;
-            text-decoration: none;
-            font-weight: 500;
-        }
+            /* Owner Link Styles */
+            .employee-table .owner-link {
+                color: #6a5acd;
+                text-decoration: none;
+                font-weight: 500;
+            }
 
-        .employee-table .owner-link:hover {
-            color: #0056b3;
-            text-decoration: underline;
-        }
+            .employee-table .owner-link:hover {
+                color: #0056b3;
+                text-decoration: underline;
+            }
 
-        /* Actions Column Styles */
-        .employee-table .actions {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-        }
+            /* Actions Column Styles */
+            .employee-table .actions {
+                display: flex;
+                gap: 12px;
+                align-items: center;
+            }
 
-        .employee-table .action-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            color: #6a5acd;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 500;
-            transition: color 0.2s ease;
-        }
+            .employee-table .action-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                color: #6a5acd;
+                text-decoration: none;
+                font-size: 12px;
+                font-weight: 500;
+                transition: color 0.2s ease;
+            }
 
-        .employee-table .action-link:hover {
-            color: #5a4fcf;
-            text-decoration: none;
-        }
+            .employee-table .action-link:hover {
+                color: #5a4fcf;
+                text-decoration: none;
+            }
 
-        .employee-table .action-link svg {
-            flex-shrink: 0;
-        }
+            .employee-table .action-link svg {
+                flex-shrink: 0;
+            }
 
-        /* Sort States */
-        .employee-table th.sort-asc .sort-icon:first-child {
-            color: #6a5acd;
-        }
+            /* Sort States */
+            .employee-table th.sort-asc .sort-icon:first-child {
+                color: #6a5acd;
+            }
 
-        .employee-table th.sort-desc .sort-icon:last-child {
-            color: #6a5acd;
-        }
-        .employee-table {
-            background-color: #f8f9fa;
-        }
+            .employee-table th.sort-desc .sort-icon:last-child {
+                color: #6a5acd;
+            }
+            .employee-table {
+                background-color: #f8f9fa;
+            }
         </style>
         <!-- Toastr JS -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>

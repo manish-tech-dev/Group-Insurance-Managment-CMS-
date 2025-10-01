@@ -243,15 +243,15 @@
     function assignHRAccount() {
         let email = document.getElementById('hr_user_email_address').value;
         email = email.trim();
-        // if (!email) {
-        //     showError(document.getElementById('hr_user_email_address'), 'hr_user_email_address_error', 'HR email address is required.');
-        //     return;
-        // }
-        // let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        // if (!emailRegex.test(email)) {
-        //     showError(document.getElementById('hr_user_email_address'), 'hr_user_email_address_error', 'Please enter a valid email address.');
-        //     return;
-        // }
+        if (!email) {
+            showError(document.getElementById('hr_user_email_address'), 'hr_user_email_address_error', 'HR email address is required.');
+            return;
+        }
+        let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            showError(document.getElementById('hr_user_email_address'), 'hr_user_email_address_error', 'Please enter a valid email address.');
+            return;
+        }
         clearError(document.getElementById('hr_user_email_address'));
 
         let assignBtn = document.querySelector('button[onclick="assignHRAccount()"]');

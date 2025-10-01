@@ -30,9 +30,9 @@ class MainController extends Controller
         if($role == 'employee'){
             $employeeDetail = new EmployeeDetailController();
             $employeeDetail = $employeeDetail->getPreviewEmployeeDetails(Auth::user()->id);
-            return view('preview-employee-information', compact('employeeDetail'));
+            $isShowLayout = false;
+            return view('employee.dashboard', compact('employeeDetail', 'isShowLayout'));
         }
-        
         if($role == 'hr'){
             $companyId = EmployeeDetail::where('user_id', Auth::user()->id)->where('is_hr', true)->value('company_id');
             if(!$companyId){
@@ -41,7 +41,6 @@ class MainController extends Controller
             $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('id', $companyId)->first(); 
             return view('organization.dashboard', compact('companyDetails', 'companyId'));
         }
-        
         return abort(403, 'Unauthorized');
     }
 }

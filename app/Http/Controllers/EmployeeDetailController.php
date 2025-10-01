@@ -12,6 +12,9 @@ use App\Models\EmployeeMemberDetail;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Yajra\DataTables\Facades\DataTables;
+use App\Models\CompanyDetail;
+use Illuminate\Support\Facades\Validator;
+use App\Models\RaiseRequest;
 class EmployeeDetailController extends Controller
 {
     public function importEmployeeDetails(Request $request)
@@ -112,7 +115,7 @@ class EmployeeDetailController extends Controller
                                     'name' => $name,
                                     'email' => $email,
                                     'phone' => $phone,
-                                    'gender' => $gender,
+                                    'gender' => config('constant.gender_type')[$gender],    
                                     'dob' => $dob,
                                     'relationship' => strtolower($relationship),
                                     'policy_start_date' => $policyStartDate,
@@ -215,6 +218,7 @@ class EmployeeDetailController extends Controller
             }
         ])
         ->with('user:id,name,email,contact_no,gender,dob')
+        ->with('employeeMemberDetails')
         ->where('user_id', $userId)->first();
         return $employeeDetail;
     }
@@ -230,6 +234,115 @@ class EmployeeDetailController extends Controller
             abort(404, 'Employee not found');
         }
         return view('preview-employee-information', compact('employeeDetail'));
+    }
+
+    public function showEmployeeMemberEditDetailsModal(Request $request)
+    {
+        $employeeId = $request->employee_id;
+        $isMember = $request->boolean('isMember');
+        $type = $request->type;
+        $employeeId = base64_decode($employeeId, true);
+        if(!$employeeId){
+            abort(404, 'Invalid employee ID');
+        }
+        $employeeDetail = $companyId = $companyName = null;
+        if($isMember && $type == 'edit'){
+            $result = EmployeeMemberDetail::with(['employeeDetail' => function($query){
+                $query->select('id', 'company_id', 'employee_id');
+            }])->where('id', $employeeId)->first();
+            if($result){
+                $companyId = $result->employeeDetail->company_id;
+            }
+            $employeeDetail = $result;
+        }else{
+            $result = EmployeeDetail::with('user')->where('id', $employeeId)->first();
+            if($result){
+                $companyId = $result->company_id;
+            }
+            $employeeDetail = $result->user;
+            $employeeDetail->employee_id = $result->employee_id;
+        }
+        if($companyId){
+            $companyName = CompanyDetail::where('id', $companyId)->value('company_name');
+        }
+        $employeeDetail->companyName = $companyName;
+        return view('modal.edit-employee-member-modal', compact('employeeDetail', 'companyId', 'isMember'));
+    }
+
+    public function showEmployeeMemberAddDetailsModal(Request $request)
+    {
+        $employeeId = $request->employee_id;
+        $employeeId = base64_decode($employeeId, true);
+        if(!$employeeId){
+            abort(404, 'Invalid employee ID');
+        }
+        $empResult = EmployeeDetail::where('id', $employeeId)->select('company_id','employee_id')->first();
+        $companyId = $empResult->company_id;
+        $employeeId = $empResult->employee_id;
+        $companyName = CompanyDetail::where('id', $companyId)->value('company_name');
+        return view('modal.add-employee-member-modal', compact('companyId','employeeId','companyName'));
+    }
+
+    public function requestToUpdateDetails(Request $request)
+    {
+        $formDate =  $request->formDate;
+        parse_str($formDate, $formDataArray);
+        $existingSystemData = $request->existingSystemData;
+        $isMember = $formDataArray['isMember'];
+
+        $rule = [
+            'user_name' => 'required|string|max:255',
+            'user_gender' => 'required|string|max:255',
+            'user_dob' => 'required|date',
+        ];
+        if($isMember){
+            $rule['user_relationship'] = 'required|string|max:255';
+        }
+        $validateArr = Validator::make($formDataArray, $rule)->validated();
+        $raiseRequest = new RaiseRequest();
+        $raiseRequest->company_id = $formDataArray['company_id'];
+        $raiseRequest->employee_id = $formDataArray['employee_id'];
+        $raiseRequest->user_id = $formDataArray['user_id'];
+        $raiseRequest->existing_data = json_encode($existingSystemData);
+        $raiseRequest->new_data = json_encode($validateArr);
+        $raiseRequest->request_type = 'update';
+        $raiseRequest->user_type = ($isMember) ? 'member' : 'self';
+        $raiseRequest->status = 'pending';
+        $raiseRequest->created_by = Auth::user()->id;
+        $raiseRequest->save();
+        return response()->json([
+            'success' => true,
+            'message' => 'Request to update details raised successfully',
+        ]);
+    }
+
+    public function requestToAddMemberDetails(Request $request){
+        $company_id = $request->company_id;
+        $employee_id = $request->employee_id;
+        $empUserID = EmployeeDetail::where('employee_id', $employee_id)->value('user_id');
+        $rule = [
+            'member_name' => 'required|string|max:255',
+            'member_email' => 'nullable|email|max:255|unique:users,email,'.$empUserID,
+            'member_phone' => 'nullable|regex:/^[0-9\-\(\)\s]+$/',
+            'member_gender' => 'required|string|max:255',
+            'member_dob' => 'required|date',
+            'member_relationship' => 'required|string|max:255',
+        ];
+
+        $validateArr = Validator::make($request->all(), $rule)->validated();
+        $raiseRequest = new RaiseRequest();
+        $raiseRequest->company_id = $company_id;
+        $raiseRequest->employee_id = $employee_id;
+        $raiseRequest->new_data = json_encode($validateArr);
+        $raiseRequest->request_type = 'add';
+        $raiseRequest->user_type = 'member';
+        $raiseRequest->status = 'pending';
+        $raiseRequest->created_by = Auth::user()->id;
+        $raiseRequest->save();
+        return response()->json([
+            'success' => true,
+            'message' => 'Request to add member details raised successfully',
+        ]);
     }
 
 }

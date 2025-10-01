@@ -33,16 +33,24 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|employee|
     ->name('dashboard');
     
 
-    Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employee'])->group(function () {
-        Route::get('/employees/data/{companyId}', [EmployeeDetailController::class, 'getEmployees'])->name('employees.data');
-        Route::get('/employees/preview/{employeeId}', [EmployeeDetailController::class, 'previewEmployee'])->name('employees.preview');
-    });
+Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employee'])->group(function () {
+    Route::get('/employees/data/{companyId}', [EmployeeDetailController::class, 'getEmployees'])->name('employees.data');
+    Route::get('/employees/preview/{employeeId}', [EmployeeDetailController::class, 'previewEmployee'])->name('employees.preview');
+});
 
-    Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {
-        Route::post('/hr/create', [CompanyController::class, 'createHrAccount'])->name('hr.create');
-        Route::post('/hr/store', [CompanyController::class, 'storeHrAccount'])->name('hr.store');
-        Route::get('/hr/data/{companyId}', [CompanyController::class, 'getHrContent'])->name('hr.data');
-    });
+
+Route::middleware(['auth', 'verified', 'role:hr|employee|organization'])->group(function () {
+    Route::post('/edit-employee-member-details-modal', [EmployeeDetailController::class, 'showEmployeeMemberEditDetailsModal'])->name('employees.editDetails.modal');
+    Route::post('/add-employee-member-details-modal', [EmployeeDetailController::class, 'showEmployeeMemberAddDetailsModal'])->name('employees.addDetails.modal');
+    Route::post('/request-to-update-details', [EmployeeDetailController::class, 'requestToUpdateDetails'])->name('employee.update.details');
+    Route::post('/request-to-add-member-details', [EmployeeDetailController::class, 'requestToAddMemberDetails'])->name('employee.add.member.details');
+});
+
+Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {
+    Route::post('/hr/create', [CompanyController::class, 'createHrAccount'])->name('hr.create');
+    Route::post('/hr/store', [CompanyController::class, 'storeHrAccount'])->name('hr.store');
+    Route::get('/hr/data/{companyId}', [CompanyController::class, 'getHrContent'])->name('hr.data');
+});
 
 Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
     // Company Details
@@ -63,10 +71,11 @@ Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
     Route::get('/employee/{id}', [InsurancePolicyController::class, 'createEmployee'])->name('employee.add');
     Route::post('/employee/import', [EmployeeDetailController::class, 'importEmployeeDetails'])->name('employee.import');
 
-    // Profile
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Profile
+Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
 require __DIR__.'/auth.php';

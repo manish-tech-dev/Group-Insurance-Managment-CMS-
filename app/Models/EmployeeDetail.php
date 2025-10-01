@@ -19,4 +19,8 @@ class EmployeeDetail extends Model
     public function company(){
         return $this->belongsTo(CompanyDetail::class, 'company_id', 'id');
     }
+
+    public function employeeMemberDetails(){
+        return $this->hasMany(EmployeeMemberDetail::class, 'employee_id', 'employee_id');
+    }
 }

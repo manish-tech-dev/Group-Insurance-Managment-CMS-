@@ -4,7 +4,7 @@ namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-
+use Illuminate\Support\Facades\Gate;
 class AuthServiceProvider extends ServiceProvider
 {
     /**
@@ -21,6 +21,17 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::define('isBroker', function($user){
+            return $user->role->name == 'broker';
+        });
+        Gate::define('isOrganization', function($user){
+            return $user->role->name == 'organization';
+        });
+        Gate::define('isHR', function($user){
+            return $user->role->name == 'hr';
+        });
+        Gate::define('isEmployee', function($user){
+            return $user->role->name == 'employee';
+        });
     }
 }
