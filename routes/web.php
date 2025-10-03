@@ -8,6 +8,7 @@ use App\Http\Controllers\MainController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\InsurancePolicyController;
 use App\Http\Controllers\EmployeeDetailController;
+use App\Http\Controllers\ManagerRequestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,14 +37,13 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|employee|
 Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employee'])->group(function () {
     Route::get('/employees/data/{companyId}', [EmployeeDetailController::class, 'getEmployees'])->name('employees.data');
     Route::get('/employees/preview/{employeeId}', [EmployeeDetailController::class, 'previewEmployee'])->name('employees.preview');
-});
 
-
-Route::middleware(['auth', 'verified', 'role:hr|employee|organization'])->group(function () {
     Route::post('/edit-employee-member-details-modal', [EmployeeDetailController::class, 'showEmployeeMemberEditDetailsModal'])->name('employees.editDetails.modal');
     Route::post('/add-employee-member-details-modal', [EmployeeDetailController::class, 'showEmployeeMemberAddDetailsModal'])->name('employees.addDetails.modal');
     Route::post('/request-to-update-details', [EmployeeDetailController::class, 'requestToUpdateDetails'])->name('employee.update.details');
     Route::post('/request-to-add-member-details', [EmployeeDetailController::class, 'requestToAddMemberDetails'])->name('employee.add.member.details');
+    Route::get('/all-raised-requests-data/{companyId}/{employeeId}/{type?}', [ManagerRequestController::class, 'getAllRaisedRequestsData'])->name('all.raised.requests.data');
+    Route::post('/approved-raised-requests-data', [ManagerRequestController::class, 'approvedRaisedRequestsData'])->name('approved.raised.requests.data');
 });
 
 Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {

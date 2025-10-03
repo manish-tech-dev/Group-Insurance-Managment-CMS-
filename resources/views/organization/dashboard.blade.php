@@ -1,9 +1,6 @@
 <x-app-layout>
     @section('title', 'Dashboard')
     <style>
-        .card-container{
-            padding: 1rem;
-        }
         .preview-title {
             font-size: 18px;
             font-weight: 600;
@@ -266,136 +263,6 @@
             color: white;
             text-decoration: none;
         }
-
-        /* Tab Navigation Styles */
-        .tab-navigation {
-            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-            /* border-radius: 12px; */
-            padding: 7px 8px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            border: 1px solid #e5e7eb;
-            width: 30%;
-        }
-
-        .tab-list {
-            display: flex;
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            /* gap: 4px; */
-        }
-
-        .tab-item {
-            flex: 1;
-        }
-
-        .tab-button {
-            width: 100%;
-            padding: 8px 20px;
-            background: transparent;
-            border: 2px solid transparent;
-            /* border-radius: 8px; */
-            font-size: 14px;
-            font-weight: 600;
-            color: #6b7280;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .tab-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(106, 90, 205, 0.1), transparent);
-            transition: left 0.5s ease;
-        }
-
-        .tab-button:hover::before {
-            left: 100%;
-        }
-
-        /* .tab-button:hover {
-            color: #6a5acd;
-            background: rgba(106, 90, 205, 0.05);
-            border-color: rgba(106, 90, 205, 0.2);
-            transform: translateY(-1px);
-        } */
-
-        .tab-button.active {
-            background: linear-gradient(135deg, #6a5acd 0%, #5a4fcf 100%);
-            color: white;
-            border-color: #6a5acd;
-            box-shadow: 0 4px 12px rgba(106, 90, 205, 0.3);
-            transform: translateY(-2px);
-        }
-
-        .tab-button.active::before {
-            display: none;
-        }
-
-        .tab-icon {
-            width: 16px;
-            height: 16px;
-            transition: all 0.3s ease;
-        }
-
-        .tab-button.active .tab-icon {
-            transform: scale(1.1);
-        }
-
-        .tab-content {
-            display: none;
-            animation: fadeInUp 0.4s ease;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        } */
-
-        /* Tab Content Styling */
-        .tab-panel {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border: 1px solid #e5e7eb;
-        }
-
-        .tab-panel-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tab-panel-subtitle {
-            font-size: 14px;
-            color: #6b7280;
-            margin-bottom: 20px;
-        }
     
         .employee-table{
             width: 100% !important;
@@ -482,30 +349,10 @@
             </div>
              <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg" style="margin-top: 20px;">
                  <div class="card-container">
-                    @if(Auth::user()->role->name == 'organization')
                      <!-- Tab Navigation -->
                      <div class="tab-navigation">
-                         <ul class="tab-list">
-                             <li class="tab-item">
-                                 <button class="tab-button active" onclick="switchTab('employees')" data-tab="employees">
-                                     <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                         <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
-                                     </svg>
-                                     Employees
-                                 </button>
-                             </li>
-                             <li class="tab-item">
-                                 <button class="tab-button" onclick="switchTab('hr')" data-tab="hr">
-                                     <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                         <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
-                                     </svg>
-                                     HR Accounts
-                                 </button>
-                             </li>
-                         </ul>
+                         <x-dashboard-tabs/>
                      </div>
-                     @endif
-
                      <!-- Tab Content -->
                      <div class="tab-content active" id="employees-tab">
                          <div class="tab-panel">
@@ -550,6 +397,72 @@
                          </div>
                      </div>
                      @endif
+
+                    <!-- All Raised Requests Section -->
+                    <div class="tab-content" id="allRequests-tab">
+                        <div class="tab-panel">
+                        <div style="padding: 24px 0px 0px 24px;">
+                            <div class="tab-panel-title">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                All Raised Requests
+                            </div>
+                            <div class="tab-panel-subtitle">
+                                Manage all raised requests for this company
+                            </div>
+                            </div>
+                            
+                            <!-- All Raised Requests will be loaded here -->
+                            <div id="allRequests-content" class="server-side-table-renderer">
+                                @include('all_raised_requests_listing', compact('companyBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Approved Requests Section -->
+                    <div class="tab-content" id="approvedRequests-tab">
+                        <div class="tab-panel">
+                        <div style="padding: 24px 0px 0px 24px;">
+                            <div class="tab-panel-title">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                Approved Requests
+                            </div>
+                            <div class="tab-panel-subtitle">
+                                Manage approved requests for this company
+                            </div>
+                            </div>
+                            
+                            <!-- Approved Raised Requests will be loaded here -->
+                            <div id="approvedRequests-content" class="server-side-table-renderer">
+                                @include('approved_raised_requests_listing', compact('companyBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Closed Requests Section -->
+                    <div class="tab-content" id="closedRequests-tab">
+                        <div class="tab-panel">
+                        <div style="padding: 24px 0px 0px 24px;">
+                            <div class="tab-panel-title">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                Closed Requests
+                            </div>
+                            <div class="tab-panel-subtitle">
+                                Manage closed requests for this company
+                            </div>
+                            </div>
+                                <!-- Closed Raised Requests will be loaded here -->
+                            <div id="closedRequests-content" class="server-side-table-renderer">
+                                @include('closed_raised_requests_listing', compact('companyBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+
                  </div>
              </div>
         </div>
@@ -563,17 +476,6 @@
 
 
     <script>
-
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-button').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
-            document.getElementById(`${tabName}-tab`).classList.add('active');
-        }
         
         function openHrAccountModal(companyId) {
             if(companyId){

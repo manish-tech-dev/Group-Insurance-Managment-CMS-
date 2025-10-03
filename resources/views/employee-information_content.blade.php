@@ -1,4 +1,9 @@
 <!-- Page Header -->
+<?php 
+    $employeeDetail = $employeeDetail ?? null;
+    $companyBase64Id = base64_encode($employeeDetail->company_id ?? null);
+    $employeeBase64Id = base64_encode($employeeDetail->employee_id ?? null);
+?>
 <div class="page-header">
     <div class="header-content">
         <div class="breadcrumbs px-4">
@@ -65,127 +70,202 @@
                 @endif
             </div>
 
-            <!-- User Details Section -->
-            <div class="user-details-section mb-4">
-                @if ($employeeDetail && $employeeDetail->user)
-                    @php
-                        $employeeDetailId = base64_encode($employeeDetail->id);
-                    @endphp
-                    <div class="preview-card">
-                        <div class="preview-card-content d-flex justify-content-between align-items-center">
-                            <h3 class="preview-title">Employee Details</h3>
-                            <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
-                        </div>
-
-                        <div class="preview-row">
-                            <div class="preview-label">Name:</div>
-                            <div class="preview-value">{{ $employeeDetail->user->name ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Email:</div>
-                            <div class="preview-value">{{ $employeeDetail->user->email ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Contact No.:</div>
-                            <div class="preview-value">{{ $employeeDetail->user->contact_no ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Gender:</div>
-                            <div class="preview-value">{{ $employeeDetail->user->gender ?? 'N/A' }}</div>
-                        </div>
-
-                        <div class="preview-row">
-                            <div class="preview-label">Date of Birth:</div>
-                            <div class="preview-value">{{ $employeeDetail->user->dob ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Sum Insured:</div>
-                            <div class="preview-value">{{ $employeeDetail->sum_insured ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Policy Start Date:</div>
-                            <div class="preview-value">{{ $employeeDetail->policy_start_date ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Policy End Date:</div>
-                            <div class="preview-value">{{ $employeeDetail->policy_end_date ?? 'N/A' }}</div>
-                        </div>
-
-                        <div class="preview-row">
-                            <div class="preview-label">Insurer:</div>
-                            <div class="preview-value">{{ strtoupper($employeeDetail->company?->insurancePlan?->insurer?->insurer_name) ?? 'N/A' }}</div>
-
-                            <div class="preview-label">TPA:</div>
-                            <div class="preview-value">{{ strtoupper($employeeDetail->company?->insurancePlan?->tpa?->tpa_name) ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Policy Number:</div>
-                            <div class="preview-value">{{ $employeeDetail->company?->insurancePlan?->policy_number ?? 'N/A' }}</div>
-
-                            <div class="preview-label">Premium Amount:</div>
-                            <div class="preview-value">{{ $employeeDetail->company?->insurancePlan->premium_amount ?? 'N/A' }}</div>
-                        </div>
-                        <div class="preview-row">
-                            <div class="preview-label">Policy Type:</div>
-                            <div class="preview-value">
-                                {{ config('constant.policy_type')[$employeeDetail->company?->insurancePlan?->policy_type ?? ''] ?? 'N/A' }}
-                            </div>
-                            <div class="preview-label"></div>
-                            <div class="preview-value">
-
-                            </div>
-                        </div>
-                    @else
-                        <div class="no-data">
-                            <p>No employee details found.</p>
-                        </div>
-                @endif
-            </div>
-
-            <!-- Employee Member Details Section -->
-
-            <div class="employee-member-details-section">
-                <div class="preview-card">
-                    <div class="preview-card-content d-flex justify-content-between align-items-center">
-                        <h3 class="preview-title">Employee Member's Details</h3>
-                        <a href="javascript:void(0)" class="action-link action-link-item font16" onclick="openEmployeeMemberAddDetailsModal('add', '{{ $employeeDetailId }}',false)"> <i class="bi bi-plus-circle"></i> Add Member</a>
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="card-container">
+                    @can('isEmployee')
+                    <!-- Tab Navigation -->
+                    <div class="tab-navigation">
+                        <x-dashboard-tabs/>
                     </div>
-                    <table class="employee-member-table">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Email</th>
-                                <th>Phone</th>
-                                <th>Gender</th>
-                                <th>DOB</th>
-                                <th>Relationship</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if ($employeeDetail->employeeMemberDetails && $employeeDetail->employeeMemberDetails->count() > 0)
-                                @foreach ($employeeDetail->employeeMemberDetails as $employeeMemberDetail)
-                                    @php
-                                        $employeeMemberDetailId = base64_encode($employeeMemberDetail->id);
-                                    @endphp
-                                    <tr>
-                                        <td>{{ $employeeMemberDetail->name }}</td>
-                                        <td>{{ $employeeMemberDetail->email }}</td>
-                                        <td>{{ $employeeMemberDetail->phone }}</td>
-                                        <td>{{ $employeeMemberDetail->gender }}</td>
-                                        <td>{{ $employeeMemberDetail->dob }}</td>
-                                        <td>{{ ucwords($employeeMemberDetail->relationship) }}</td>
-                                        <td>
-                                            <div class="preview-card-content d-flex align-items-center gap-3">
-                                                <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeMemberDetailId }}',true)" class="action-link action-link-item"> <i class="bi bi-pencil-square"></i> Edit</a>
-                                                <a href="javascript:void(0)" class="action-link action-link-item"> <i class="bi bi-trash"></i> Delete</a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            @else
-                                <tr>
-                                    <td colspan="12" class="text-center">No employee member details found.</td>
-                                </tr>
-                            @endif
-                        </tbody>
-                    </table>
+                    @endcan
+
+                    <!-- Employee Details Section -->
+                    <div class="tab-content active" id="employees-tab">
+                        @if ($employeeDetail && $employeeDetail->user)
+                            @php $employeeDetailId = base64_encode($employeeDetail->id); @endphp
+                            <div class="preview-card">
+                                <div class="preview-card-content d-flex justify-content-between align-items-center">
+                                    <h3 class="preview-title">Employee Details</h3>
+                                    <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
+                                </div>
+
+                                <div class="preview-row">
+                                    <div class="preview-label">Name:</div>
+                                    <div class="preview-value">{{ $employeeDetail->user->name ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Email:</div>
+                                    <div class="preview-value">{{ $employeeDetail->user->email ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Contact No.:</div>
+                                    <div class="preview-value">{{ $employeeDetail->user->contact_no ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Gender:</div>
+                                    <div class="preview-value">{{ $employeeDetail->user->gender ?? 'N/A' }}</div>
+                                </div>
+
+                                <div class="preview-row">
+                                    <div class="preview-label">Date of Birth:</div>
+                                    <div class="preview-value">{{ $employeeDetail->user->dob ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Sum Insured:</div>
+                                    <div class="preview-value">{{ $employeeDetail->sum_insured ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Policy Start Date:</div>
+                                    <div class="preview-value">{{ $employeeDetail->policy_start_date ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Policy End Date:</div>
+                                    <div class="preview-value">{{ $employeeDetail->policy_end_date ?? 'N/A' }}</div>
+                                </div>
+
+                                <div class="preview-row">
+                                    <div class="preview-label">Insurer:</div>
+                                    <div class="preview-value">{{ strtoupper($employeeDetail->company?->insurancePlan?->insurer?->insurer_name) ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">TPA:</div>
+                                    <div class="preview-value">{{ strtoupper($employeeDetail->company?->insurancePlan?->tpa?->tpa_name) ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Policy Number:</div>
+                                    <div class="preview-value">{{ $employeeDetail->company?->insurancePlan?->policy_number ?? 'N/A' }}</div>
+
+                                    <div class="preview-label">Premium Amount:</div>
+                                    <div class="preview-value">{{ $employeeDetail->company?->insurancePlan->premium_amount ?? 'N/A' }}</div>
+                                </div>
+                                <div class="preview-row">
+                                    <div class="preview-label">Policy Type:</div>
+                                    <div class="preview-value">
+                                        {{ config('constant.policy_type')[$employeeDetail->company?->insurancePlan?->policy_type ?? ''] ?? 'N/A' }}
+                                    </div>
+                                    <div class="preview-label"></div>
+                                    <div class="preview-value">
+
+                                    </div>
+                                </div>
+                                @else
+                                    <div class="no-data">
+                                        <p>No employee details found.</p>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <!-- Employee Member Details Section -->
+                            <div class="employee-member-details-section">
+                                <div class="preview-card">
+                                    <div class="preview-card-content d-flex justify-content-between align-items-center">
+                                        <h3 class="preview-title">Employee Member's Details</h3>
+                                        <a href="javascript:void(0)" class="action-link action-link-item font16" onclick="openEmployeeMemberAddDetailsModal('add', '{{ $employeeDetailId }}',false)"> <i class="bi bi-plus-circle"></i> Add Member</a>
+                                    </div>
+                                    <table class="employee-member-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Name</th>
+                                                <th>Email</th>
+                                                <th>Phone</th>
+                                                <th>Gender</th>
+                                                <th>DOB</th>
+                                                <th>Relationship</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if ($employeeDetail->employeeMemberDetails && $employeeDetail->employeeMemberDetails->count() > 0)
+                                                @foreach ($employeeDetail->employeeMemberDetails as $employeeMemberDetail)
+                                                    @php
+                                                        $employeeMemberDetailId = base64_encode($employeeMemberDetail->id);
+                                                    @endphp
+                                                    <tr>
+                                                        <td>{{ $employeeMemberDetail->name }}</td>
+                                                        <td>{{ $employeeMemberDetail->email }}</td>
+                                                        <td>{{ $employeeMemberDetail->phone }}</td>
+                                                        <td>{{ $employeeMemberDetail->gender }}</td>
+                                                        <td>{{ $employeeMemberDetail->dob }}</td>
+                                                        <td>{{ ucwords($employeeMemberDetail->relationship) }}</td>
+                                                        <td>
+                                                            <div class="preview-card-content d-flex align-items-center gap-3">
+                                                                <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeMemberDetailId }}',true)" class="action-link action-link-item"> <i class="bi bi-pencil-square"></i> Edit</a>
+                                                                <a href="javascript:void(0)" class="action-link action-link-item"> <i class="bi bi-trash"></i> Delete</a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
+                                                <tr>
+                                                    <td colspan="12" class="text-center">No employee member details found.</td>
+                                                </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                    </div>
+
+                    @can('isEmployee')
+                    <!-- All Raised Requests Section -->
+                    <div class="tab-content" id="allRequests-tab">
+                        <div class="tab-panel">
+                        <div style="padding: 24px 0px 0px 24px;">
+                            <div class="tab-panel-title">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                All Raised Requests
+                            </div>
+                            <div class="tab-panel-subtitle">
+                                Manage all raised requests for this company
+                            </div>
+                            </div>
+                            
+                            <!-- All Raised Requests will be loaded here -->
+                            <div id="allRequests-content" class="server-side-table-renderer">
+                                @include('all_raised_requests_listing', compact('companyBase64Id','employeeBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Approved Requests Section -->
+                    <div class="tab-content" id="approvedRequests-tab">
+                        <div class="tab-panel">
+                        <div style="padding: 24px 0px 0px 24px;">
+                            <div class="tab-panel-title">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                Approved Requests
+                            </div>
+                            <div class="tab-panel-subtitle">
+                                Manage approved requests for this company
+                            </div>
+                            </div>
+                            
+                            <!-- Approved Raised Requests will be loaded here -->
+                            <div id="approvedRequests-content" class="server-side-table-renderer">
+                                @include('approved_raised_requests_listing', compact('companyBase64Id','employeeBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Closed Requests Section -->
+                    <div class="tab-content" id="closedRequests-tab">
+                        <div class="tab-panel">
+                        <div style="padding: 24px 0px 0px 24px;">
+                            <div class="tab-panel-title">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                </svg>
+                                Closed Requests
+                            </div>
+                            <div class="tab-panel-subtitle">
+                                Manage closed requests for this company
+                            </div>
+                            </div>
+                            <!-- Closed Raised Requests will be loaded here -->
+                            <div id="closedRequests-content" class="server-side-table-renderer">
+                            @include('closed_raised_requests_listing', compact('companyBase64Id','employeeBase64Id'))
+                            </div>
+                        </div>
+                    </div>
+                    @endcan
                 </div>
             </div>
-        </div>
 
         <style>
             /* Employee Member Table Styling to Match Screenshot Theme */
@@ -297,7 +377,7 @@
 
             .preview-row>div {
                 /* flex: 1; */
-                min-width: 150px;
+                min-width: 130px;
                 max-width: calc(33.333% - 11px);
                 display: flex;
                 flex-direction: column;
@@ -397,3 +477,9 @@
         });
     }
 </script>
+
+<style>
+    .tab-navigation{
+        width: 100% !important;
+    }
+</style>

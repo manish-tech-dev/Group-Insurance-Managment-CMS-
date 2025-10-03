@@ -15,6 +15,7 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Models\CompanyDetail;
 use Illuminate\Support\Facades\Validator;
 use App\Models\RaiseRequest;
+use App\Models\CompanyInsurancePlanDetail;
 class EmployeeDetailController extends Controller
 {
     public function importEmployeeDetails(Request $request)
@@ -299,8 +300,36 @@ class EmployeeDetailController extends Controller
             $rule['user_relationship'] = 'required|string|max:255';
         }
         $validateArr = Validator::make($formDataArray, $rule)->validated();
+        $company_id = $formDataArray['company_id'];
+        $realtionship = $formDataArray['user_relationship'];
+        $employee_id = $formDataArray['employee_id'];
+        $member_id = $formDataArray['member_id'];
+        
+        $policyType = CompanyInsurancePlanDetail::where('company_id', $company_id)->value('policy_type');
+        $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
+        if(!in_array($realtionship, $allowRelationshipWithEmployee)){
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid relationship',
+                'error' => [
+                    'user_relationship' => 'Invalid relationship',
+                ]
+            ]);
+        }
+
+        $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', '!=', $member_id)->where('relationship', $realtionship)->count();
+        if(($employeeMemberDetail > 0 && $realtionship != 'child') || ($employeeMemberDetail > 1 && $realtionship == 'child')){
+            return response()->json([
+                'success' => false,
+                'message' => 'Employee already has this relationship',
+                'error' => [
+                    'user_relationship' => 'Employee already has this relationship',
+                ]
+            ]);
+        }
+
         $raiseRequest = new RaiseRequest();
-        $raiseRequest->company_id = $formDataArray['company_id'];
+        $raiseRequest->company_id = $company_id;
         $raiseRequest->employee_id = $formDataArray['employee_id'];
         $raiseRequest->user_id = $formDataArray['user_id'];
         $raiseRequest->existing_data = json_encode($existingSystemData);
@@ -330,10 +359,18 @@ class EmployeeDetailController extends Controller
         ];
 
         $validateArr = Validator::make($request->all(), $rule)->validated();
+        $finalData = [
+            'user_name' => $validateArr['member_name'],
+            'user_email' => $validateArr['member_email'],
+            'user_phone' => $validateArr['member_phone'],
+            'user_gender' => $validateArr['member_gender'],
+            'user_dob' => $validateArr['member_dob'],
+            'user_relationship' => $validateArr['member_relationship'],
+        ];
         $raiseRequest = new RaiseRequest();
         $raiseRequest->company_id = $company_id;
         $raiseRequest->employee_id = $employee_id;
-        $raiseRequest->new_data = json_encode($validateArr);
+        $raiseRequest->new_data = json_encode($finalData);
         $raiseRequest->request_type = 'add';
         $raiseRequest->user_type = 'member';
         $raiseRequest->status = 'pending';

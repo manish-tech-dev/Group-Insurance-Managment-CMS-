@@ -266,7 +266,7 @@
                                     @endforeach
                                 </tbody>
                             </table> --}}
-                            <div class="tab-content">
+                            <div class="tab-content active">
                                 <div class="tab-panel">
                                    <div style="padding: 24px 0px 0px 24px;">
                                        <div class="tab-panel-title">

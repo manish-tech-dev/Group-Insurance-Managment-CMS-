@@ -1,0 +1,113 @@
+<?php 
+    $companyBase64Id = $companyBase64Id ?? null;
+    $employeeBase64Id = $employeeBase64Id ?? 0;
+    $role = auth()->user()->role->name;
+    $isEmployee = false;
+    if(auth()->user()->role->name == 'employee'){
+        $isEmployee = true;
+    };
+?>
+<table class="employee-table" id="allRequests-table">
+    <thead>
+        <tr>
+            <th><span>NAME</span></th>
+            <th><span>GENDER</span></th>
+            <th><span>DOB</span></th>
+            <th><span>USER TYPE</span></th>
+            <th><span>STATUS</span></th>
+            <th><span>CREATED AT</span></th>
+            @if(!$isEmployee)
+            <th><span>ACTIONS</span></th>
+            @endif
+        </tr>
+    </thead>
+</table>
+
+<script>
+    $(document).ready(function() {
+        var debounceTimeout;
+        var isEmployee = '{{ $isEmployee }}';
+        var columns = [
+            { data: 'user_name', name: 'user_name' },
+            { data: 'user_gender', name: 'user_gender' },
+            { data: 'user_dob', name: 'user_dob' },
+            { data: 'user_type', name: 'user_type' },
+            { data: 'status', name: 'status' },
+            { data: 'created_at', name: 'created_at' },
+        ];
+        if(isEmployee == false){
+            columns.push({ data: 'actions', name: 'actions' });
+        }
+        // Destroy existing DataTable if it exists
+        if ($.fn.DataTable.isDataTable('#allRequests-table')) {
+            $('#allRequests-table').DataTable().destroy();
+        }
+        
+        var table = $('#allRequests-table').DataTable({
+            processing: true,
+            serverSide: true,
+            pageLength: 5, // show 5 records per page
+            ajax: "{{ route('all.raised.requests.data', ['companyId' => $companyBase64Id, 'employeeId' => $employeeBase64Id]) }}",
+            language: {
+                search: "",
+                searchPlaceholder: "Search all raised requests...",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "No entries found",
+                infoFiltered: "(filtered from _MAX_ total entries)",
+                processing: "Loading...",
+                emptyTable: "No all raised requests found",
+                paginate: {
+                    first: "First",
+                    last: "Last",
+                    next: "Next",
+                    previous: "Previous"
+                }
+            },
+            columns: columns
+        });
+
+        $('#allRequests-table_filter input').unbind().bind('keyup', function() {
+            var value = $(this).val();
+            clearTimeout(debounceTimeout);
+            debounceTimeout = setTimeout(function(){
+                table.search(value).draw();
+            }, 300);
+        });
+    });
+
+    function approvedRaisedRequestsData(requestId)
+    {
+        if(!requestId){
+            alert('Request ID is required');
+            return;
+        }
+        if(confirm('Are you sure you want to approve this request?')){
+            $.ajax({
+                url: "{{ route('approved.raised.requests.data') }}",
+                type: "POST",
+                data: { id: requestId },
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if(response.status){
+                        toastr.success(response.message, 'Success');
+                    }else{
+                        toastr.error(response.message, 'Error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.log(xhr.responseJSON.error);
+                    toastr.error(xhr.responseJSON.error, 'Error');
+                },
+                beforeSend: function() {
+                    $("#spinner-loader").show();
+                },
+                complete: function() {
+                    $("#spinner-loader").hide();
+                }
+            });
+        }
+    }
+</script>

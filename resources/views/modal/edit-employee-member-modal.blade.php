@@ -225,6 +225,7 @@
             <input type="hidden" id="employee_id" name="employee_id" value="{{ $employeeDetail->employee_id }}">
             <input type="hidden" id="company_id" name="company_id" value="{{ $companyId }}">
             <input type="hidden" id="user_id" name="user_id" value="{{ $employeeDetail->id }}">
+            <input type="hidden" id="member_id" name="member_id" value="{{ $employeeDetail->id }}">
             <div class="form-group update-employee-details-form">
                 <div class="row">
                     <div class="col-md-6">
@@ -335,7 +336,14 @@
                             }
                         });
                     }else{
-                        console.log(response.message);
+                        if(response.error){
+                            for (let key in response.error) {
+                                if (response.error.hasOwnProperty(key)) {
+                                    console.log("Key:", key, "Value:", response.error[key]);
+                                    showError(document.getElementById(key), key + '_error', response.error[key]);
+                                }
+                            }
+                        }
                         toastr.error(response.message, 'Error');
                     }
                 },
