@@ -44,6 +44,8 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employ
     Route::post('/request-to-add-member-details', [EmployeeDetailController::class, 'requestToAddMemberDetails'])->name('employee.add.member.details');
     Route::get('/all-raised-requests-data/{companyId}/{employeeId}/{type?}', [ManagerRequestController::class, 'getAllRaisedRequestsData'])->name('all.raised.requests.data');
     Route::post('/approved-raised-requests-data', [ManagerRequestController::class, 'approvedRaisedRequestsData'])->name('approved.raised.requests.data');
+    Route::post('/employee/leave', [ManagerRequestController::class, 'leaveEmployee'])->name('employee.leave');
+    Route::post('/employee/leave/modal', [ManagerRequestController::class, 'leaveEmployeeModal'])->name('employee.leave.modal');
 });
 
 Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {

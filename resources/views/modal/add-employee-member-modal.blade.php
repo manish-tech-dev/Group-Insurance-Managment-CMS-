@@ -323,7 +323,15 @@
                             }
                         });
                     }else{
-                        toastr.error(response.message, 'Error');
+                        if(response.error){
+                            for (let key in response.error) {
+                                if (response.error.hasOwnProperty(key)) {
+                                    console.log("Key:", key, "Value:", response.error[key]);
+                                    showError(document.getElementById(key), key + '_error', response.error[key]);
+                                    toastr.error(response.message, 'Error');
+                                }
+                            }
+                        }
                     }
                 },
                 error: function(xhr, status, error) {

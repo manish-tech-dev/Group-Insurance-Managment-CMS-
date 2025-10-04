@@ -8,6 +8,8 @@ use Yajra\DataTables\Contracts\DataTable;
 use Yajra\DataTables\Facades\DataTables;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\CompanyDetail;
+use App\Models\EmployeeDetail;
 class ManagerRequestController extends Controller
 {
     public function getAllRaisedRequestsData($companyId, $employeeId = null, $type = null)
@@ -18,7 +20,8 @@ class ManagerRequestController extends Controller
         $type = $type ? strtolower($type) : null;
         if ($role == 'employee') {
             $allRaisedRequests = RaiseRequest::select('id', 'company_id', 'employee_id', 'new_data', 'status', 'user_type', 'created_at')
-                ->where('company_id', $companyId)->where('employee_id', $employeeId)->when($type, function($query) use ($type){
+                ->where('company_id', $companyId)->where('employee_id', $employeeId)
+                ->when($type, function($query) use ($type){
                     $query->where('status', $type);
                 });
         } elseif (in_array($role, ['hr', 'organization', 'broker'])) {
@@ -103,5 +106,75 @@ class ManagerRequestController extends Controller
         $request->status = 'approved';
         $request->save();
         return response()->json(['status' => true, 'message' => 'Request approved successfully'], 200);
+    }
+
+    public function leaveEmployeeModal(Request $request)
+    {
+        $companyId = base64_decode($request->companyId, true);
+        $employeeId = base64_decode($request->employeeId, true);
+        $memberId = base64_decode($request->memberId, true);
+        $isMember = $request->boolean('isMember');
+        if(!$companyId || !$employeeId){
+            return response()->json(['status' => false, 'message' => 'Company ID or employee ID is required'], 400);
+        }
+        $companyName = CompanyDetail::where('id', $companyId)->value('company_name');
+        return view('modal.leave-employee-member-modal', compact('companyId', 'employeeId', 'companyName', 'isMember', 'memberId'));
+    }
+
+
+    public function checkPendingRequestStatus($employeeId, $isMember, $memberId = null)
+    {
+        if($isMember){
+            $employeeDetail = RaiseRequest::where('employee_id', $employeeId)->where('member_id', $memberId)->where('status', 'pending')->where('user_type', 'member')->first('status');
+        }else{
+            $employeeDetail = RaiseRequest::where('employee_id', $employeeId)->where('status', 'pending')->where('user_type', 'self')->first('status');
+        }
+        return $employeeDetail ? true : false;
+    }
+
+    public function leaveEmployee(Request $request)
+    {
+        $request->validate([
+            'leaveEmployeeDate' => 'required|date|after_or_equal:'.date('Y-m-d'),
+        ]);
+        $companyId = base64_decode($request->companyId, true);
+        $employeeId = base64_decode($request->employeeId, true);
+        $isMember = $request->boolean('isMember');
+        $memberId = $request->memberId ? base64_decode($request->memberId, true) : null;
+        if(!$companyId || !$employeeId){
+            return response()->json(['status' => false, 'message' => 'Company ID or employee ID is required'], 400);
+        }
+
+        // $employeeDetail = RaiseRequest::where('employee_id', $employeeId)->where('status', 'pending')->where('user_type', 'self')->first('status');
+        $employeeDetail = $this->checkPendingRequestStatus($employeeId, $isMember, $memberId);
+        if($employeeDetail){
+            return response()->json(['status' => false, 'message' => 'You have already raised a pending request'], 400);
+        }
+        $userType = ($isMember) ? 'member' : 'self';
+        $empUser = EmployeeDetail::with(['user:id,name,email,contact_no,gender,dob'])
+            ->where('employee_id', $employeeId)
+            ->first(['id', 'user_id', 'employee_id']);
+        $leaveEmployeeDate = $request->leaveEmployeeDate;
+        $jsonData = [
+            'leave_employee_date' => $leaveEmployeeDate,
+            'user_name' => $empUser->user->name,
+            'user_email' => $empUser->user->email,
+            'user_contact_no' => $empUser->user->contact_no,
+            'user_gender' => $empUser->user->gender,
+            'user_dob' => $empUser->user->dob,
+            'type' => $userType,
+        ];
+        $request = RaiseRequest::create([
+            'company_id' => $companyId,
+            'employee_id' => $employeeId,
+            'user_id' => $empUser->user->id,
+            'new_data' => json_encode($jsonData),
+            'request_type' => 'leave',
+            'status' => 'pending',
+            'user_type' => $userType,
+            'member_id' => $memberId,
+            'created_by' => Auth::user()->id,
+        ]);
+        return response()->json(['success' => true, 'message' => 'Request submitted successfully'], 200);
     }
 }

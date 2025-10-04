@@ -239,6 +239,7 @@ class CompanyController extends Controller
         if($employeeDetail){
             // To make this user as hr
             $hr_result->role_id = 4;
+            $hr_result->password = Hash::make('admin123');
             $hr_result->save();
 
             // To make this user as hr

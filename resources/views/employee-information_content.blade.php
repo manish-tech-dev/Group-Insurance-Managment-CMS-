@@ -86,7 +86,10 @@
                             <div class="preview-card">
                                 <div class="preview-card-content d-flex justify-content-between align-items-center">
                                     <h3 class="preview-title">Employee Details</h3>
-                                    <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
+                                    <div class="d-flex align-items-center gap-3"> 
+                                        <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Leave Employee</a>
+                                        <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
+                                    </div>
                                 </div>
 
                                 <div class="preview-row">
@@ -182,7 +185,7 @@
                                                         <td>
                                                             <div class="preview-card-content d-flex align-items-center gap-3">
                                                                 <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeMemberDetailId }}',true)" class="action-link action-link-item"> <i class="bi bi-pencil-square"></i> Edit</a>
-                                                                <a href="javascript:void(0)" class="action-link action-link-item"> <i class="bi bi-trash"></i> Delete</a>
+                                                                <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', true ,'{{ $employeeMemberDetailId }}')" class="action-link action-link-item"> <i class="bi bi-trash"></i> Leave Member</a>
                                                             </div>
                                                         </td>
                                                     </tr>
@@ -453,6 +456,12 @@
     </div>
 </div>
 
+<!--  Leave Employee Modal -->
+<div class="modal fade" id="leaveEmployeeModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-container" id="leaveEmployeeModalContent" style="min-width: 680px !important;">
+    </div>
+</div>
+
 <script>
     function openEmployeeMemberAddDetailsModal(type, employeeId, isMember = false) {
         let url = (type == 'add') ? "{{ route('employees.addDetails.modal') }}" : "{{ route('employees.editDetails.modal') }}";
@@ -473,6 +482,35 @@
             },
             error: function(xhr, status, error) {
                 console.log(xhr.responseText);
+            }
+        });
+    }
+
+    function openLeaveEmployeeMemberModal(companyId, employeeId, isMember = false, memberId = null) {
+        $.ajax({
+            url: '{{ route('employee.leave.modal') }}',
+            type: "POST",
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            },
+            data: {
+                companyId: companyId,
+                employeeId: employeeId,
+                isMember: isMember,
+                memberId: memberId,
+            },
+            success: function(response) {
+                $('#leaveEmployeeModalContent').html(response);
+                $('#leaveEmployeeModal').modal('show');
+            },
+            error: function(xhr, status, error) {
+                console.log(xhr.responseText);
+            },
+            beforeSend: function() {
+                $("#spinner-loader").show();
+            },
+            complete: function() {
+                $("#spinner-loader").hide();
             }
         });
     }

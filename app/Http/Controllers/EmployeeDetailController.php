@@ -16,6 +16,7 @@ use App\Models\CompanyDetail;
 use Illuminate\Support\Facades\Validator;
 use App\Models\RaiseRequest;
 use App\Models\CompanyInsurancePlanDetail;
+use App\Http\Controllers\ManagerRequestController;
 class EmployeeDetailController extends Controller
 {
     public function importEmployeeDetails(Request $request)
@@ -290,7 +291,7 @@ class EmployeeDetailController extends Controller
         parse_str($formDate, $formDataArray);
         $existingSystemData = $request->existingSystemData;
         $isMember = $formDataArray['isMember'];
-
+        $member_id = $isMember ? $formDataArray['member_id'] ?? null : null;
         $rule = [
             'user_name' => 'required|string|max:255',
             'user_gender' => 'required|string|max:255',
@@ -299,13 +300,23 @@ class EmployeeDetailController extends Controller
         if($isMember){
             $rule['user_relationship'] = 'required|string|max:255';
             $realtionship = $formDataArray['user_relationship'];
-            $member_id = $formDataArray['member_id'];
+            $member_id = $member_id;
             $company_id = $formDataArray['company_id'];
             $employee_id = $formDataArray['employee_id'];
-            
+
+            $empResult = EmployeeDetail::with('user:id,gender')->where('employee_id', $employee_id)->first(['user_id']);
+            $empUserGender = $empResult->user->gender;
+            $isGenderValid = false;
+            if(strtolower($empUserGender) == 'male' && strtolower($realtionship) == 'husband'){
+                $isGenderValid = true;
+            }
+            if(strtolower($empUserGender) == 'female' && strtolower($realtionship) == 'wife'){
+                $isGenderValid = true;
+            }
+
             $policyType = CompanyInsurancePlanDetail::where('company_id', $company_id)->value('policy_type');
             $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
-            if(!in_array($realtionship, $allowRelationshipWithEmployee)){
+            if(!in_array($realtionship, $allowRelationshipWithEmployee) || $isGenderValid){
                 return response()->json([
                     'success' => false,
                     'message' => 'Invalid relationship',
@@ -325,10 +336,37 @@ class EmployeeDetailController extends Controller
                     ]
                 ]);
             }
+        }else{
+            $managerRequestController = new ManagerRequestController();
+            $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], false);
+            if($employeeDetail){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You have already raised a pending request',
+                ]);
+            }
         }
         $validateArr = Validator::make($formDataArray, $rule)->validated();
       
 
+        $managerRequestController = new ManagerRequestController();
+        if($isMember){
+            $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], true, $member_id);
+             if($employeeDetail){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You have already raised a pending request',
+                ]);
+             }
+        }else{
+            $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], false, null);
+            if($employeeDetail){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You have already raised a pending request',
+                ]);
+            }
+        }
         $raiseRequest = new RaiseRequest();
         $raiseRequest->company_id = $formDataArray['company_id'];  //company_id
         $raiseRequest->employee_id = $formDataArray['employee_id'];  //employee_id
@@ -337,6 +375,7 @@ class EmployeeDetailController extends Controller
         $raiseRequest->new_data = json_encode($validateArr);
         $raiseRequest->request_type = 'update';
         $raiseRequest->user_type = ($isMember) ? 'member' : 'self';
+        $raiseRequest->member_id = $member_id;
         $raiseRequest->status = 'pending';
         $raiseRequest->created_by = Auth::user()->id;
         $raiseRequest->save();
@@ -349,7 +388,9 @@ class EmployeeDetailController extends Controller
     public function requestToAddMemberDetails(Request $request){
         $company_id = $request->company_id;
         $employee_id = $request->employee_id;
-        $empUserID = EmployeeDetail::where('employee_id', $employee_id)->value('user_id');
+        $empResult = EmployeeDetail::with('user:id,gender')->where('employee_id', $employee_id)->first(['user_id']);
+        $empUserID = $empResult->user_id;
+        $empUserGender = $empResult->user->gender;
         $rule = [
             'member_name' => 'required|string|max:255',
             'member_email' => 'nullable|email|max:255|unique:users,email,'.$empUserID,
@@ -368,6 +409,47 @@ class EmployeeDetailController extends Controller
             'user_dob' => $validateArr['member_dob'],
             'user_relationship' => $validateArr['member_relationship'],
         ];
+
+        $policyType = CompanyInsurancePlanDetail::where('company_id', $company_id)->value('policy_type');
+        $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
+
+        $isGenderValid = false;
+        if(strtolower($empUserGender) == 'male' && strtolower($validateArr['member_relationship']) == 'husband'){
+            $isGenderValid = true;
+        }
+        if(strtolower($empUserGender) == 'female' && strtolower($validateArr['member_relationship']) == 'wife'){
+            $isGenderValid = true;
+        }
+        if(!in_array(strtolower($validateArr['member_relationship']), $allowRelationshipWithEmployee) || $isGenderValid){
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid relationship',
+                'error' => [
+                    'member_relationship' => 'Invalid relationship',
+                ]
+            ]);
+        }
+
+   
+        $existingMember = EmployeeMemberDetail::where('employee_id', $employee_id)->where('relationship', $validateArr['member_relationship'])->count();
+        if(($existingMember > 0 && $validateArr['member_relationship'] != 'child') || ($existingMember > 1 && $validateArr['member_relationship'] == 'child')){
+            return response()->json([
+                'success' => false,
+                'message' => 'Employee already has this relationship',
+                'error' => [
+                    'member_relationship' => 'Employee already has this relationship',
+                ]
+            ]);
+        }else{
+            $raiseRequest = RaiseRequest::where('employee_id', $employee_id)
+            ->where('user_type', 'member')
+            ->where('status', '!=', 'closed')
+            ->where('request_type', 'update')
+            ->whereJsonContains('new_data', ['user_relationship' => $validateArr['member_relationship']])
+            ->count();
+            // we are working to validate the relationship count in employmember and raised request
+           
+        }
         $raiseRequest = new RaiseRequest();
         $raiseRequest->company_id = $company_id;
         $raiseRequest->employee_id = $employee_id;
