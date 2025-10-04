@@ -333,72 +333,37 @@
     <?php 
         $companyId = $companyId ?? null;
         $companyBase64Id = $companyId ? base64_encode($companyId) : null;
-    ?>
+        $companyDetails = $companyDetails ?? null;
+        ?>
     <div class="main-dashboard">
-        <div class="sm:px-4 lg:px-4" style="padding: 1rem 3.0rem;">
+        <div class="sm:px-4 lg:px-4" style="padding: 0rem 3.0rem;">
+            <div class="page-header">
+                <div class="header-content">
+                    <div class="breadcrumbs px-4">
+                        <a href="#" class="breadcrumb-item">Company</a>
+                        <span class="breadcrumb-separator">/</span>
+                        <a href="#" class="breadcrumb-item">Employee Details</a>
+                        <span class="breadcrumb-separator">/</span>
+                        <span class="breadcrumb-current">Preview</span>
+                    </div>
+                </div>
+            </div>
+            <section class="header-operation container-fluid animated fadeIn d-flex mb-2 align-items-baseline d-print-none" bp-section="page-header">
+                <h2 class="main-title">{{ ucwords($companyDetails->company_name) ?? '' }}</h2>
+                <p class="subtitle">Preview employee details.</p>
+                @cannot('isEmployee')
+                <p class="mb-0 ms-2 ml-2" bp-section="page-subheading-back-button">
+                    <small>
+                        <a href="{{ route('dashboard') }}" class="back-link">
+                            <span><i class="bi bi-arrow-left-circle"></i> Back to all <span>companies</span></span>
+                        </a>
+                    </small>
+                </p>
+                @endcan
+            </section>
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+
                 <div class="card-container">
-                    <!-- Preview Section -->
-                    {{-- <div class="preview-section">
-                        <h3 class="preview-title">{{ $companyDetails->company_name }}</h3>
-
-                        @if ($companyDetails)
-                            <div class="preview-card">
-                                <div class="preview-row">
-
-                                    <div class="preview-label">Industry Type:</div>
-                                    <div class="preview-value">
-                                        {{ $companyDetails->industryType?->industry_name ? ($companyDetails->industryType->industry_name === 'it/bpo' ? 'IT/BPO' : strtoupper($companyDetails->industryType->industry_name)) : 'N/A' }}
-                                    </div>
-
-                                    <div class="preview-label">Employee Type:</div>
-                                    <div class="preview-value">{{ strtoupper($companyDetails->employee_type) ?? 'N/A' }}</div>
-                                    <div class="preview-label">Contact No.:</div>
-                                    <div class="preview-value">{{ $companyDetails->company_phone ?? 'N/A' }}</div>
-
-                                    <div class="preview-label">Email:</div>
-                                    <div class="preview-value">{{ $companyDetails->user?->email ?? 'N/A' }}</div>
-
-                                </div>
-
-                                <div class="preview-row">
-                                    <div class="preview-label">Insurer:</div>
-                                    <div class="preview-value">{{ strtoupper($companyDetails->insurancePlan?->insurer?->insurer_name) ?? 'N/A' }}</div>
-
-                                    <div class="preview-label">TPA:</div>
-                                    <div class="preview-value">{{ strtoupper($companyDetails->insurancePlan?->tpa?->tpa_name) ?? 'N/A' }}</div>
-
-                                    <div class="preview-label">Policy Number:</div>
-                                    <div class="preview-value">{{ $companyDetails->insurancePlan?->policy_number ?? 'N/A' }}</div>
-
-                                    <div class="preview-label">Premium Amount:</div>
-                                    <div class="preview-value">{{ $companyDetails->insurancePlan->premium_amount ?? 'N/A' }}</div>
-
-                                </div>
-
-                                <div class="preview-row">
-                                    <div class="preview-label">Float Balance:</div>
-                                    <div class="preview-value">{{ $companyDetails->insurancePlan?->float_balance ?? 'N/A' }}</div>
-
-                                    <div class="preview-label">Policy Type:</div>
-                                    <div class="preview-value">
-                                        {{ config('constant.policy_type')[$companyDetails->insurancePlan?->policy_type ?? ''] ?? 'N/A' }}
-                                    </div>
-                                    <div class="preview-label">Start Date:</div>
-                                    <div class="preview-value">{{ $companyDetails->insurancePlan?->start_date ?? 'N/A' }}</div>
-
-                                    <div class="preview-label">End Date:</div>
-                                    <div class="preview-value">{{ $companyDetails->insurancePlan?->end_date ?? 'N/A' }}</div>
-                                </div>
-                            </div>
-                        @else
-                            <div class="no-data">
-                                <p>No company details found.</p>
-                            </div>
-                        @endif
-
-                    </div> --}}
-
                     <!-- CSV Upload Section -->
                     <div class="csv-section-conatiner">
                         <div class="csv-upload-section">
@@ -476,27 +441,31 @@
                         </div>
                         <div id="downloadErrorEmployeeDetails"></div>
                     </div>
-
                 </div>
             </div>
              <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg" style="margin-top: 20px;">
-                 {{-- <div class="">
-                        <div class="table-preview">
-                           <div class="table-container">
-                                @include('employee_details_listing', compact('companyBase64Id'))
-                           </div>
-                       </div>
-                 </div> --}}
                    <!-- Tab Content -->
                    <div class="tab-content active" id="employees-tab">
                     <div class="tab-panel">
                        <div style="padding: 24px 0px 0px 24px;">
-                           <div class="tab-panel-title">
+                           {{-- <div class="tab-panel-title">
                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
                                    <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
                                </svg>
                                Employee Management
-                           </div>
+                           </div> --}}
+                           <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
+                            <span class="d-flex align-items-center gap-2">
+                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                                </svg>
+                                Employee Management
+                            </span>
+                            <a class="action-link add-employee-link" href="javascript:void(0)">
+                                <i class="bi bi-plus-circle"></i>
+                                Add Employee
+                            </a>
+                        </div>
                            <div class="tab-panel-subtitle">
                                Manage and view all employees associated with this company
                            </div>

@@ -24,7 +24,7 @@
             @cannot('isEmployee')
             <p class="mb-0 ms-2 ml-2" bp-section="page-subheading-back-button">
                 <small>
-                    <a href="{{ route('dashboard') }}" class="back-link">
+                    <a href="{{ url()->previous() }}" class="back-link">
                         <span><i class="bi bi-arrow-left-circle"></i> Back to all <span>companies</span></span>
                     </a>
                 </small>

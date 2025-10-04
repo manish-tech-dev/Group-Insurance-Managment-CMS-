@@ -298,40 +298,41 @@ class EmployeeDetailController extends Controller
         ];
         if($isMember){
             $rule['user_relationship'] = 'required|string|max:255';
+            $realtionship = $formDataArray['user_relationship'];
+            $member_id = $formDataArray['member_id'];
+            $company_id = $formDataArray['company_id'];
+            $employee_id = $formDataArray['employee_id'];
+            
+            $policyType = CompanyInsurancePlanDetail::where('company_id', $company_id)->value('policy_type');
+            $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
+            if(!in_array($realtionship, $allowRelationshipWithEmployee)){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid relationship',
+                    'error' => [
+                        'user_relationship' => 'Invalid relationship',
+                    ]
+                ]);
+            }
+    
+            $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', '!=', $member_id)->where('relationship', $realtionship)->count();
+            if(($employeeMemberDetail > 0 && $realtionship != 'child') || ($employeeMemberDetail > 1 && $realtionship == 'child')){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee already has this relationship',
+                    'error' => [
+                        'user_relationship' => 'Employee already has this relationship',
+                    ]
+                ]);
+            }
         }
         $validateArr = Validator::make($formDataArray, $rule)->validated();
-        $company_id = $formDataArray['company_id'];
-        $realtionship = $formDataArray['user_relationship'];
-        $employee_id = $formDataArray['employee_id'];
-        $member_id = $formDataArray['member_id'];
-        
-        $policyType = CompanyInsurancePlanDetail::where('company_id', $company_id)->value('policy_type');
-        $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
-        if(!in_array($realtionship, $allowRelationshipWithEmployee)){
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid relationship',
-                'error' => [
-                    'user_relationship' => 'Invalid relationship',
-                ]
-            ]);
-        }
-
-        $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', '!=', $member_id)->where('relationship', $realtionship)->count();
-        if(($employeeMemberDetail > 0 && $realtionship != 'child') || ($employeeMemberDetail > 1 && $realtionship == 'child')){
-            return response()->json([
-                'success' => false,
-                'message' => 'Employee already has this relationship',
-                'error' => [
-                    'user_relationship' => 'Employee already has this relationship',
-                ]
-            ]);
-        }
+      
 
         $raiseRequest = new RaiseRequest();
-        $raiseRequest->company_id = $company_id;
-        $raiseRequest->employee_id = $formDataArray['employee_id'];
-        $raiseRequest->user_id = $formDataArray['user_id'];
+        $raiseRequest->company_id = $formDataArray['company_id'];  //company_id
+        $raiseRequest->employee_id = $formDataArray['employee_id'];  //employee_id
+        $raiseRequest->user_id = $formDataArray['user_id'];  //user_id
         $raiseRequest->existing_data = json_encode($existingSystemData);
         $raiseRequest->new_data = json_encode($validateArr);
         $raiseRequest->request_type = 'update';

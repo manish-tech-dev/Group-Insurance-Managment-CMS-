@@ -132,7 +132,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 0;
+            /* padding: 10px 0; */
             /* margin-bottom: 20px; */
             border-radius: 4px;
         }
@@ -204,79 +204,34 @@
                 <div class="p-6 text-gray-900">
                     <!-- Header Section with Add Button -->
                     <div class="header-section">
-                        <a href="{{ route('company.create') }}" class="add-owner-btn">
+                        {{-- <a href="{{ route('company.create') }}" class="add-owner-btn">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                             </svg>
                             Add owner
-                        </a>
+                        </a> --}}
                     </div>
                     <div>
                         <div class="table-container">
-                            {{-- <table class="custom-table" id="roles-table">
-                                <thead>
-                                    <tr>
-                                        <th>COMPANY NAME</th>
-                                        <th>INDUSTRY TYPE</th>
-                                        <th>EMPLOYEE TYPE</th>
-                                        <th>CONTACT NO.</th>
-                                        <th>EMAIL</th>
-                                        <th>PIN CODE</th>
-                                        <th>ACTIONS</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($companyDetails as $companyDetail)
-                                    <?php 
-                                    // $companyId = base64_encode($companyDetail->id); 
-                                    // $insurancePlanId = $companyDetail->insurance_plan_id 
-                                    // ? base64_encode($companyDetail->insurance_plan_id) 
-                                    // : null;
-
-                                    ?>
-                                    <tr>
-                                        <td>
-                                            <a href="javascript:void(0)">{{ ucwords($companyDetail->company_name) }}</a>
-                                        </td>
-                                        <td><?php
-                                            // if($companyDetail->industry_type=='it/bpo'){
-                                            //     echo 'IT/BPO';
-                                            // }else{
-                                            //     echo strtoupper($companyDetail->industryType?->industry_name);
-                                            // }
-                                            ?>
-                                        </td>
-                                        <td>{{ strtoupper($companyDetail->employee_type) }}</td>
-                                        <td>{{ $companyDetail->company_phone }}</td>
-                                        <td>{{ $companyDetail->user?->email }}</td>
-                                        <td>{{ $companyDetail->pin_code }}</td>
-                                        <td>
-                                            <a href="{{ route('company.preview', $companyId) }}"><i class="bi bi-eye"></i> Preview</a>
-                                            <a href="{{ route('company.edit', $companyId) }}"><i class="bi bi-pencil"></i> Edit</a>
-                                            @if($companyDetail->insurance_plan_id)
-                                            <a href="{{ route('policyPlan.edit',  $insurancePlanId) }}"><i class="bi bi-pencil"></i> Edit Plan</a>
-                                            <a href="{{ route('policyPlan.preview', $insurancePlanId) }}"><i class="bi bi-eye"></i> View Plan</a>
-                                            <a href="{{ route('employee.add', $companyId) }}"><i class="bi bi-plus"></i>Add Employee</a>
-                                            @else
-                                            <a href="{{ route('policyPlan.create', $companyId) }}"><i class="bi bi-plus"></i> Add Plan</a>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table> --}}
                             <div class="tab-content active">
                                 <div class="tab-panel">
-                                   <div style="padding: 24px 0px 0px 24px;">
-                                       <div class="tab-panel-title">
+                                   <div style="padding: 15px 0px 0px 24px;">
+                                       <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
+                                        <span class="d-flex align-items-center gap-2">
                                            <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
                                                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
                                            </svg>
-                                           Employee Management
+                                           Company Listing
+                                        </span>
+
+                                           <a href="{{ route('company.create') }}" class="action-link add-employee-link">
+                                                {{-- <i class="bi bi-plus" style="font-size: 18px;"></i> --}}
+                                                <i class="bi bi-plus-circle"></i>Add Company
+                                            </a>
                                        </div>
                                        <div class="tab-panel-subtitle">
-                                           Manage and view all employees associated with this company
+                                           Manage and view all companies associated with this broker
                                        </div>
                                    </div>
                                     

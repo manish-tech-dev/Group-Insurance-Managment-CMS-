@@ -155,7 +155,7 @@
             }
             div.server-side-table-renderer .dataTables_wrapper div.dataTables_filter,
             div.dataTables_wrapper div.dataTables_paginate{
-                padding-right: 24px !important;
+                padding-right: 12px !important;
             }
             .server-side-table-renderer .dataTables_length{
                 display: none;
@@ -249,9 +249,10 @@
                 gap: 4px;
                 color: #6a5acd;
                 text-decoration: none;
-                font-size: 12px;
+                font-size: 13px;
                 font-weight: 500;
                 transition: color 0.2s ease;
+                padding-left: 10px;
             }
 
             .employee-table .action-link:hover {
@@ -395,6 +396,10 @@
             }
             .card-container{
                 padding: 1rem;
+            }
+            .add-employee-link {
+                padding: 0px 15px 18px 0px;
+                font-size: 16px;
             }
             /* Tab Content Styling */
         </style>

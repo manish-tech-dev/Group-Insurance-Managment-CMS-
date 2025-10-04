@@ -92,7 +92,12 @@
                 },
                 success: function(response) {
                     if(response.status){
-                        toastr.success(response.message, 'Success');
+                        toastr.success(response.message, 'Success', {
+                            timeOut: 2000, // toast display time
+                            onHidden: function() {
+                                window.location.href = '{{ route("dashboard") }}';
+                            }
+                        });
                     }else{
                         toastr.error(response.message, 'Error');
                     }

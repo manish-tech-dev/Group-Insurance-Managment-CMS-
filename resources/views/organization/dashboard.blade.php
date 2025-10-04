@@ -285,7 +285,8 @@
                             @can('isOrganization')
                                 {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
                                 <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
-                                    <i class="bi bi-plus"></i>Add HR Account
+                                    {{-- <i class="bi bi-plus"></i> --}}
+                                    <i class="bi bi-plus-circle"></i> Add HR Account
                                 </a>
                             @endcan                            
                         </div>
@@ -356,12 +357,19 @@
                      <!-- Tab Content -->
                      <div class="tab-content active" id="employees-tab">
                          <div class="tab-panel">
-                            <div style="padding: 24px 0px 0px 24px;">
-                                <div class="tab-panel-title">
-                                    <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
-                                    </svg>
-                                    Employee Management
+                            <div style="padding: 15px 0px 0px 24px;">
+                                <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                                        </svg>
+                                        Employee Management
+                                    </span>
+                                    <a class="action-link add-employee-link" href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
+                                        {{-- <i class="bi bi-plus" style="font-size: 18px;"></i> --}}
+                                        <i class="bi bi-plus-circle"></i>
+                                        Add Employee
+                                    </a>
                                 </div>
                                 <div class="tab-panel-subtitle">
                                     Manage and view all employees associated with this company
