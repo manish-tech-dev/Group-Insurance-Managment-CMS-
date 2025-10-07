@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\CompanyDetail;
 use App\Models\EmployeeDetail;
+use Illuminate\Support\Facades\Validator;
 class ManagerRequestController extends Controller
 {
     public function getAllRaisedRequestsData($companyId, $employeeId = null, $type = null)
@@ -19,13 +20,13 @@ class ManagerRequestController extends Controller
         $role = Auth::user()->role->name;
         $type = $type ? strtolower($type) : null;
         if ($role == 'employee') {
-            $allRaisedRequests = RaiseRequest::select('id', 'company_id', 'employee_id', 'new_data', 'status', 'user_type', 'created_at')
+            $allRaisedRequests = RaiseRequest::select('id', 'company_id', 'employee_id', 'new_data', 'status', 'user_type', 'created_at', 'request_type')
                 ->where('company_id', $companyId)->where('employee_id', $employeeId)
                 ->when($type, function($query) use ($type){
                     $query->where('status', $type);
                 });
         } elseif (in_array($role, ['hr', 'organization', 'broker'])) {
-            $allRaisedRequests = RaiseRequest::select('id', 'company_id', 'employee_id', 'new_data', 'status', 'user_type', 'created_at')
+            $allRaisedRequests = RaiseRequest::select('id', 'company_id', 'employee_id', 'new_data', 'status', 'user_type', 'created_at', 'request_type')
                 ->where('company_id', $companyId)->when($type, function($query) use ($type){
                     $query->where('status', $type);
                 });
@@ -54,6 +55,9 @@ class ManagerRequestController extends Controller
             })
             ->addColumn('created_at', function ($request) {
                 return $request->created_at ? date('Y-m-d H:i:s', strtotime($request->created_at)) : '-';
+            })
+            ->addColumn('request_type', function ($request) {
+                return isset($request->request_type) ? strtoupper($request->request_type) : '-';
             })
             ->addColumn('actions', function ($request) {
                 $requestId = base64_encode($request->id);
@@ -88,6 +92,9 @@ class ManagerRequestController extends Controller
             })
             ->filterColumn('user_dob', function($query, $keyword) {
                 $query->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(new_data, '$.user_dob')) LIKE ?",['%' . $keyword . '%']);
+            })
+            ->filterColumn('request_type', function($query, $keyword) {
+                $query->where('request_type', 'like', "%{$keyword}%");
             })
             ->make(true);
             return $dataTable;
@@ -176,5 +183,89 @@ class ManagerRequestController extends Controller
             'created_by' => Auth::user()->id,
         ]);
         return response()->json(['success' => true, 'message' => 'Request submitted successfully'], 200);
+    }
+    
+    public function createEmployeeAccountRequest($companyId)
+    {
+        $companyId = base64_decode($companyId, true);
+        $companyResult = CompanyDetail::with('insurancePlan:id,policy_type')->where('id', $companyId)->first(['company_name','insurance_plan_id']);
+        $companyName = $companyResult->company_name;
+        $policyType = $companyResult->insurancePlan->policy_type;
+        return view('create-employee-account-request', compact('companyId', 'companyName', 'policyType'));
+    }
+
+    public function storeEmployeeAccountRequest(Request $request)
+    {
+        $company_id = $request->company_id;
+        $companyResult = CompanyDetail::with('insurancePlan:id,policy_type')->where('id', $company_id)->first(['insurance_plan_id']);
+        $policyType = $companyResult->insurancePlan->policy_type;
+        $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
+        $countMaxEmployeeMembers = config('constant.allow_max_employee_members')[$policyType]-2 ?? 0;
+        $validator = Validator::make($request->all(), [
+            'employee_name' => 'required|string|max:255',
+            'employee_email' => 'required|email|unique:users,email',
+            'employee_phone' => 'required|regex:/^[0-9\-\(\)\s]+$/',
+            'employee_gender' => 'required',
+            'employee_id' => 'required|string|max:50',
+            'employee_dob' => 'required|date',
+    
+            'members' => 'nullable|array|max:'.$countMaxEmployeeMembers, 
+            'members.*.member_name' => 'required|string|max:255',
+            'members.*.member_email' => 'nullable|email',
+            'members.*.member_phone' => 'nullable|regex:/^[0-9\-\(\)\s]+$/',
+            'members.*.member_relationship' => 'required | in:'.implode(',', $allowRelationshipWithEmployee),
+            'members.*.member_gender' => 'required',
+            'members.*.member_dob' => 'required|date',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+        
+        $validated = $validator->validated();
+        $employeeId = 'emp_'.$company_id.'_'.$validated['employee_id'];
+        $newEmployeeData = [
+            'user_name' => $validated['employee_name'],
+            'user_email' => $validated['employee_email'],
+            'user_phone' => $validated['employee_phone'],
+            'user_gender' => config('constant.gender_type')[ strtoupper($validated['employee_gender'])],
+            'user_dob' => $validated['employee_dob'],
+        ];
+        $raiseRequest = new RaiseRequest();
+        $raiseRequest->company_id = $company_id;
+        $raiseRequest->employee_id = $employeeId;
+        $raiseRequest->new_data = json_encode($newEmployeeData);
+        $raiseRequest->request_type = 'add';
+        $raiseRequest->user_type = 'employee';
+        $raiseRequest->status = 'pending';
+        $raiseRequest->created_by = Auth::user()->id;
+        $raiseRequest->save();
+        $members = $validated['members'] ?? [];
+        foreach($members as $member){
+            $raiseMemberRequest = new RaiseRequest();
+            $newMemberData = [
+                'user_name' => $member['member_name'],
+                'user_email' => $member['member_email'],
+                'user_phone' => $member['member_phone'],
+                'user_gender' => config('constant.gender_type')[ strtoupper($member['member_gender'])],
+                'user_dob' => $member['member_dob'],
+                'user_relationship' => $member['member_relationship'],
+            ];
+            $raiseMemberRequest->company_id = $company_id;
+            $raiseMemberRequest->employee_id = $employeeId;
+            $raiseMemberRequest->new_data = json_encode($newMemberData);
+            $raiseMemberRequest->request_type = 'add';
+            $raiseMemberRequest->user_type = 'member';
+            $raiseMemberRequest->status = 'pending';
+            $raiseMemberRequest->created_by = Auth::user()->id;
+            $raiseMemberRequest->save();
+        }
+        return response()->json([
+            'success' => true,
+            'message' => 'Request to add employee account request raised successfully',
+        ]);
     }
 }

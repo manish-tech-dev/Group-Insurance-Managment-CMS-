@@ -365,8 +365,7 @@
                                         </svg>
                                         Employee Management
                                     </span>
-                                    <a class="action-link add-employee-link" href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
-                                        {{-- <i class="bi bi-plus" style="font-size: 18px;"></i> --}}
+                                    <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
                                         <i class="bi bi-plus-circle"></i>
                                         Add Employee
                                     </a>

@@ -110,8 +110,7 @@ class EmployeeDetailController extends Controller
                             );
                         }
                         if($relationship && strtolower($relationship) != 'self'){
-                            $employeeMemberDetail = EmployeeMemberDetail::updateOrCreate(
-                                ['employee_id' => $employeeId],
+                            $employeeMemberDetail = EmployeeMemberDetail::Create(
                                 [
                                     'employee_id' => $employeeId,
                                     'name' => $name,
@@ -336,6 +335,22 @@ class EmployeeDetailController extends Controller
                     ]
                 ]);
             }
+
+            $raiseRequestCount = RaiseRequest::where('employee_id', $employee_id)
+            ->where('user_type', 'member')
+            ->where('status', '!=', 'closed')
+            ->whereJsonContains('new_data', ['user_relationship' => $realtionship])
+            ->count();
+            $totalMember = $employeeMemberDetail + $raiseRequestCount;
+            if(($totalMember > 0 && $realtionship != 'child') || ($totalMember > 1 && $realtionship == 'child')){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee already has the maximum number of relationships',
+                    'error' => [
+                        'user_relationship' => 'Employee already has the maximum number of relationships',
+                    ]
+                ]);
+            }
         }else{
             $managerRequestController = new ManagerRequestController();
             $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], false);
@@ -358,6 +373,10 @@ class EmployeeDetailController extends Controller
                     'message' => 'You have already raised a pending request',
                 ]);
              }
+             $existingRelationship = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', $member_id)->value('relationship');
+             if($existingRelationship == $realtionship){
+                unset($validateArr['user_relationship']);
+             } 
         }else{
             $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], false, null);
             if($employeeDetail){
@@ -441,14 +460,21 @@ class EmployeeDetailController extends Controller
                 ]
             ]);
         }else{
-            $raiseRequest = RaiseRequest::where('employee_id', $employee_id)
+            $raiseRequestCount = RaiseRequest::where('employee_id', $employee_id)
             ->where('user_type', 'member')
             ->where('status', '!=', 'closed')
-            ->where('request_type', 'update')
             ->whereJsonContains('new_data', ['user_relationship' => $validateArr['member_relationship']])
             ->count();
-            // we are working to validate the relationship count in employmember and raised request
-           
+            $totalMember = $existingMember + $raiseRequestCount;
+            if(($totalMember > 0 && $validateArr['member_relationship'] != 'child') || ($totalMember > 1 && $validateArr['member_relationship'] == 'child')){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee already has the maximum number of relationships',
+                    'error' => [
+                        'member_relationship' => 'Employee already has the maximum number of relationships',
+                    ]
+                ]);
+            }
         }
         $raiseRequest = new RaiseRequest();
         $raiseRequest->company_id = $company_id;

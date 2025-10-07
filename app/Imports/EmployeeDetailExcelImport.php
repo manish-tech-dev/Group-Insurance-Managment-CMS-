@@ -113,9 +113,16 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
 
             foreach (['dob', 'policy_start_date', 'policy_end_date'] as $dateField) {
                 if (!empty($rowData[$dateField])) {
+                    // Handle Excel serial numbers (numeric)
                     if (is_numeric($rowData[$dateField])) {
-                        $rowData[$dateField] = Carbon::instance(Date::excelToDateTimeObject($rowData[$dateField]))->format('Y-m-d');
-                    } 
+                        $rowData[$dateField] = Carbon::instance(
+                            \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($rowData[$dateField])
+                        )->format('Y-m-d');
+                    } else {
+                        // Handle string dates (like 31/01/2025 or 31-01-2025)
+                        $rowData[$dateField] = \Carbon\Carbon::createFromFormat('d/m/Y', $rowData[$dateField])
+                            ->format('Y-m-d');
+                    }
                 }
             }
 

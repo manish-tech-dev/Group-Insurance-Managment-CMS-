@@ -43,6 +43,16 @@ return [
         'M' => 'Male',
         'F' => 'Female',
         'O' => 'Other'
+    ],
+    
+    'relationship_type' => [
+        'husband' => 'Husband',
+        'wife' => 'Wife',
+        'child' => 'Child',
+        'father' => 'Father',
+        'mother' => 'Mother',
+        'father-in-law' => 'Father in Law',
+        'mother-in-law' => 'Mother in Law'
     ]
 ];
 ?>

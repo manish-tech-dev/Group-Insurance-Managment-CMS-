@@ -464,6 +464,11 @@
                 $(this).removeClass('is-invalid');
                 $(this).closest('.input-item-container').find('.invalid-feedback').removeClass('show');
             });
+
+            function clearInputError(element) {
+                $(element).removeClass('is-invalid');
+                $(element).closest('.input-item-container').find('.invalid-feedback').removeClass('show');
+            }
         </script>
     </body>
 </html>

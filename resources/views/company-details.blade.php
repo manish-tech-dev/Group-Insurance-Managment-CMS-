@@ -245,7 +245,7 @@
         } 
 
         function submitCompanyDetailsForm() {
-            // if (validateCompanyDetailsForm()) {
+            if (validateCompanyDetailsForm()) {
                 $formData = $('#companyDetailsForm').serialize();
                 console.log($formData);
                 $.ajax({
@@ -297,7 +297,7 @@
                         $("#spinner-loader").hide();
                     }
                 });
-            // }
+            }
         }
 
         function validateCompanyDetailsForm() {

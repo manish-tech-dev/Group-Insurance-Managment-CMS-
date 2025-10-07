@@ -237,7 +237,6 @@
                         </label>
                         <select class="form-control form-input-field" id="member_relationship" name="member_relationship" required>
                             <option value="">Select Relationship</option>
-                            <option value="self">Self</option>
                             <option value="husband">Husband</option>
                             <option value="wife">Wife</option>
                             <option value="child">Child</option>

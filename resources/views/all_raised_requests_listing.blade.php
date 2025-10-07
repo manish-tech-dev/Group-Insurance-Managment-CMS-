@@ -16,6 +16,7 @@
             <th><span>USER TYPE</span></th>
             <th><span>STATUS</span></th>
             <th><span>CREATED AT</span></th>
+            <th><span>REQUEST TYPE</span></th>
             @if(!$isEmployee)
             <th><span>ACTIONS</span></th>
             @endif
@@ -34,6 +35,7 @@
             { data: 'user_type', name: 'user_type' },
             { data: 'status', name: 'status' },
             { data: 'created_at', name: 'created_at' },
+            { data: 'request_type', name: 'request_type' },
         ];
         if(isEmployee == false){
             columns.push({ data: 'actions', name: 'actions' });

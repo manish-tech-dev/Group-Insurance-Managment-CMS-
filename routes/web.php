@@ -54,6 +54,11 @@ Route::middleware(['auth', 'verified', 'role:organization'])->group(function () 
     Route::get('/hr/data/{companyId}', [CompanyController::class, 'getHrContent'])->name('hr.data');
 });
 
+Route::middleware(['auth', 'verified', 'role:organization|hr'])->group(function () {
+    Route::get('/create-employee-account-request/{companyId}', [ManagerRequestController::class, 'createEmployeeAccountRequest'])->name('create.employee.account.request');
+    Route::post('/employee/store', [ManagerRequestController::class, 'storeEmployeeAccountRequest'])->name('employee.store');
+});
+
 Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
     // Company Details
     Route::get('/company/create', [CompanyController::class, 'create'])->name('company.create');
