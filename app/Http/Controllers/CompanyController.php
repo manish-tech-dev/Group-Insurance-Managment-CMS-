@@ -47,10 +47,10 @@ class CompanyController extends Controller
                     ? base64_encode($companyDetail->insurance_plan_id) 
                     : null;
         
-                $html = '
-                    <a href="'.route('company.preview', $companyId).'" class="action-link preview" value="'.$companyDetail->id.'"><i class="bi bi-eye"></i> Preview</a>
-                    <a href="'.route('company.edit', $companyId).'" class="action-link edit" value="'.$companyDetail->id.'"><i class="bi bi-pencil"></i> Edit</a>
-                ';
+                $html = '<a href="'.route('company.preview', $companyId).'" class="action-link preview" value="'.$companyDetail->id.'"><i class="bi bi-eye"></i> Preview</a>';
+                    if(!$companyDetail->insurance_plan_id){
+                        $html .= '<a href="'.route('company.edit', $companyId).'" class="action-link edit" value="'.$companyDetail->id.'"><i class="bi bi-pencil"></i> Edit</a>';
+                    }
         
                 if ($companyDetail->insurance_plan_id) {
                     $html .= '

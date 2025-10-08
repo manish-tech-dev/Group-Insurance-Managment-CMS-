@@ -45,7 +45,6 @@ class ErrorEmployeeDetailExcelExport implements FromCollection, WithHeadings, Wi
     {
         return [
             'EmployeeId','Name','Email','Phone','Gender','Dob','Relationship','Policy Start Date','Policy End Date','UHID','Sum Insured','Status'
-
         ];
     }
 

@@ -111,6 +111,7 @@ class ManagerRequestController extends Controller
             return response()->json(['status' => false, 'message' => 'Request not found'], 404);
         }
         $request->status = 'approved';
+        $request->approved_by = Auth::user()->id;
         $request->save();
         return response()->json(['status' => true, 'message' => 'Request approved successfully'], 200);
     }
@@ -204,7 +205,7 @@ class ManagerRequestController extends Controller
         $validator = Validator::make($request->all(), [
             'employee_name' => 'required|string|max:255',
             'employee_email' => 'required|email|unique:users,email',
-            'employee_phone' => 'required|regex:/^[0-9\-\(\)\s]+$/',
+            'employee_phone' => 'required|regex:/^[0-9\-\(\)\s]+$/|unique:users,contact_no',
             'employee_gender' => 'required',
             'employee_id' => 'required|string|max:50',
             'employee_dob' => 'required|date',

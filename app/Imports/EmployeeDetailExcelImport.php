@@ -67,6 +67,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
         $index = 0;
         $employeeCount = [];
         $employeeEmail = [];
+        $employeePhone = [];
         $employeeId = [];
         $selfEmployeeId = [];
         $selfEmployeeMembers = [];
@@ -130,6 +131,9 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
             if(in_array($rowData['email'], $employeeEmail) && $rowData['relationship'] == 'self'){
                 $this->errors[$index] = 'Employee email: ' . $rowData['email'] . ' already exists';
             }
+            if(in_array($rowData['phone'], $employeePhone) && $rowData['relationship'] == 'self'){
+                $this->errors[$index] = 'Employee phone: ' . $rowData['phone'] . ' already exists';
+            }
 
             if(in_array($rowData['employeeid'], $employeeId) && $rowData['relationship'] == 'self'){
                 $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' already exists';
@@ -151,16 +155,17 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
             $employeeDetail = EmployeeDetail::where('employee_id', $mainEmployeeId)->first();
             if(!$employeeDetail){
                 $CustomRules['email'] = $rowData['relationship'] == 'self' ? 'required|email|unique:users,email' : 'nullable|email';
-                $CustomRules['phone'] = $rowData['relationship'] == 'self' ? 'required|regex:/^[0-9\-\(\)\s]+$/' : 'nullable';
+                $CustomRules['phone'] = $rowData['relationship'] == 'self' ? 'required|regex:/^[0-9\-\(\)\s]+$/|unique:users,contact_no' : 'nullable|regex:/^[0-9\-\(\)\s]+$/';
                 if($rowData['relationship'] == 'self'){
                     $employeeEmail[] = $rowData['email'];
+                    $employeePhone[] = $rowData['phone'];
                 }
                 if($rowData['relationship'] != 'self' && !in_array($rowData['employeeid'], $selfEmployeeId)){
                     $this->errors[$index] = 'Employee Relationship: ' . $rowData['relationship'] . ' is not valid for Employee ID: ' . $rowData['employeeid'];
                 }
             }else{
                 $CustomRules['email'] = 'nullable|email';
-                $CustomRules['phone'] = 'nullable';
+                $CustomRules['phone'] = 'nullable|regex:/^[0-9\-\(\)\s]+$/';
             }
 
             if($rowData['relationship'] == 'self'){
