@@ -22,7 +22,7 @@ class CompanyController extends Controller
     public function create()
     {
         $industryTypes = IndustryType::select('id', 'industry_name')->get();
-        return view('company-details', compact('industryTypes'));
+        return view('create-company-account', compact('industryTypes'));
     }
 
     public function index()
@@ -181,7 +181,7 @@ class CompanyController extends Controller
         $companyDetail = CompanyDetail::with('user')->find($id);
         $companyDetail->company_email = $companyDetail->user->email;
         $industryTypes = IndustryType::select('id', 'industry_name')->get();
-        return view('company-details', compact('companyDetail', 'industryTypes'));
+        return view('create-company-account', compact('companyDetail', 'industryTypes'));
     }
 
     public function preview($id)

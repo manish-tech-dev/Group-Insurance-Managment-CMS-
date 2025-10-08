@@ -112,6 +112,6 @@ class InsurancePolicyController extends Controller
             abort(404, 'Invalid company ID');
         }
         $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('id', $companyId)->first(); 
-        return view('add-employee-details', compact('companyId', 'companyDetails'));
+        return view('upload-company-employee-details', compact('companyId', 'companyDetails'));
     }
 }

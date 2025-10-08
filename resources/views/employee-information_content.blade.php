@@ -87,8 +87,10 @@
                                 <div class="preview-card-content d-flex justify-content-between align-items-center">
                                     <h3 class="preview-title">Employee Details</h3>
                                     <div class="d-flex align-items-center gap-3"> 
+                                        @cannot('isBroker')
                                         <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Leave Employee</a>
                                         <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
+                                        @endcannot
                                     </div>
                                 </div>
 
@@ -155,7 +157,9 @@
                                 <div class="preview-card">
                                     <div class="preview-card-content d-flex justify-content-between align-items-center">
                                         <h3 class="preview-title">Employee Member's Details</h3>
+                                        @cannot('isBroker')
                                         <a href="javascript:void(0)" class="action-link action-link-item font16" onclick="openEmployeeMemberAddDetailsModal('add', '{{ $employeeDetailId }}',false)"> <i class="bi bi-plus-circle"></i> Add Member</a>
+                                        @endcannot
                                     </div>
                                     <table class="employee-member-table">
                                         <thead>
