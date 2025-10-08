@@ -181,6 +181,8 @@
         'user_name' => $employeeDetail->name,
         'user_gender' => $employeeDetail->gender,
         'user_dob' => $employeeDetail->dob,
+        'user_phone' => $employeeDetail->phone ?? null,
+        'user_email' => $employeeDetail->email ?? null,
     ];
     if($isMember){
         $exstingSystemData['user_relationship'] = $employeeDetail->relationship;
@@ -257,7 +259,7 @@
                         <label for="user_dob" class="form-label mt-3">
                                 Date of Birth
                         </label>
-                        <input type="date" class="form-control form-input-field" id="user_dob" name="user_dob" value="{{ $employeeDetail->dob ?? '' }}" required>
+                        <input type="date" max="{{ date('Y-m-d') }}" class="form-control form-input-field" id="user_dob" name="user_dob" value="{{ $employeeDetail->dob ?? '' }}" required>
                         <div class="invalid-feedback" id="user_dob_error">
                             Please enter a valid date of birth.
                         </div>

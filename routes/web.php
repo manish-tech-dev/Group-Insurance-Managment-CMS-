@@ -48,6 +48,11 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employ
     Route::post('/employee/leave/modal', [ManagerRequestController::class, 'leaveEmployeeModal'])->name('employee.leave.modal');
 });
 
+
+Route::middleware(['auth', 'verified', 'role:organization|hr|broker'])->group(function(){
+    Route::post('/export-approved-requests-data', [ManagerRequestController::class, 'exportApprovedRequestsData'])->name('exportApprovedRequestsData');
+});
+
 Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {
     Route::post('/hr/create', [CompanyController::class, 'createHrAccount'])->name('hr.create');
     Route::post('/hr/store', [CompanyController::class, 'storeHrAccount'])->name('hr.store');

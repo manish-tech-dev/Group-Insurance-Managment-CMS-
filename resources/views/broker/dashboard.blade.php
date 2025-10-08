@@ -226,8 +226,7 @@
                                         </span>
 
                                            <a href="{{ route('company.create') }}" class="action-link add-employee-link">
-                                                {{-- <i class="bi bi-plus" style="font-size: 18px;"></i> --}}
-                                                <i class="bi bi-plus-circle"></i>Add Company
+                                                <i class="bi bi-plus" style="font-size: 18px;"></i>Add Company
                                             </a>
                                        </div>
                                        <div class="tab-panel-subtitle">

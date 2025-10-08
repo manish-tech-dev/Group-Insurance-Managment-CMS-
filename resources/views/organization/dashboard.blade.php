@@ -285,7 +285,6 @@
                             @can('isOrganization')
                                 {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
                                 <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
-                                    {{-- <i class="bi bi-plus"></i> --}}
                                     <i class="bi bi-plus-circle"></i> Add HR Account
                                 </a>
                             @endcan                            
@@ -430,20 +429,25 @@
                     <!-- Approved Requests Section -->
                     <div class="tab-content" id="approvedRequests-tab">
                         <div class="tab-panel">
-                        <div style="padding: 24px 0px 0px 24px;">
-                            <div class="tab-panel-title">
-                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
-                                </svg>
-                                Approved Requests
+                        <div style="padding: 15px 0px 0px 24px;">
+                            <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
+                                <span class="d-flex align-items-center gap-2">
+                                    <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Approved Requests
+                                </span>
+                                <a class="action-link add-employee-link" href="javascript:void(0)" onclick="exportApprovedRequests('{{$companyBase64Id}}')">
+                                    <i class="bi bi-file-earmark-spreadsheet"></i>
+                                    Export Requests
+                                </a>
                             </div>
                             <div class="tab-panel-subtitle">
-                                Manage approved requests for this company
+                                Manage and view all approved requests for this company
                             </div>
-                            </div>
-                            
-                            <!-- Approved Raised Requests will be loaded here -->
-                            <div id="approvedRequests-content" class="server-side-table-renderer">
+                        </div>
+                        <div class="table-preview">
+                            <div class="table-container server-side-table-renderer">
                                 @include('approved_raised_requests_listing', compact('companyBase64Id'))
                             </div>
                         </div>
@@ -499,6 +503,43 @@
                         $('#hrAccountModalContent').html(response);
                         $('#hrAccountModal').modal('show');
                     }
+                });
+            }
+        }
+
+        function exportApprovedRequests(companyId) {
+            if(companyId){
+                $('#spinner-loader').show();
+                let url = '{{ route('exportApprovedRequestsData') }}';
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN' : '{{ csrf_token()}}'
+                    },
+                    body: JSON.stringify({ companyId: companyId })
+                })
+                .then(response => response.blob())
+                .then(blob =>{
+                    if (blob.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'approved_requests.xlsx';
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        window.URL.revokeObjectURL(url); // free memory
+                    } else {
+                        // If not Excel, do not download
+                        blob.text().then(text => {
+                            console.error('Server returned something else:', text);
+                            toastr.error('Failed to download file. Server returned an error.', 'Error');
+                        });
+                    }
+                })
+                .finally(() => {
+                    $('#spinner-loader').hide();
                 });
             }
         }

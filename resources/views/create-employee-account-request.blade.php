@@ -127,7 +127,7 @@
                             <label for="employee_dob" class="form-label">
                                 Employee DOB <span class="required">*</span>
                             </label>
-                            <input type="date" id="employee_dob" value="" name="employee_dob" class="form-input form-input-item" placeholder="Enter employee DOB" required>
+                            <input type="date" id="employee_dob" max="{{ date('Y-m-d') }}" value="" name="employee_dob" class="form-input form-input-item" placeholder="Enter employee DOB" required>
                             <div class="invalid-feedback input-error-message" id="employee_dob_error">
                                 Please enter employee DOB.
                             </div>
@@ -191,7 +191,7 @@
     </style>
     <script>
         function submitEmployeeDetailsForm() {
-            // if (validateEmployeeDetailsForm()) {
+            if (validateEmployeeDetailsForm()) {
                 $formData = $('#EmployeeDetailsForm').serialize();
                 console.log($formData);
                 $.ajax({
@@ -253,7 +253,7 @@
                     }
                 });
             }
-        // }
+        }
         function validateEmployeeDetailsForm() {
             let isValid = true;
             var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -476,7 +476,7 @@
                                 <label for="member_dob" class="form-label">
                                     Member Date of Birth <span class="required">*</span>
                                 </label>
-                                <input type="date" id="member_dob_${index}" value="" onchange="clearInputError(this)" name="members[${index}][member_dob]" class="form-input member_dob" placeholder="Enter member date of birth" required>
+                                <input type="date" id="member_dob_${index}" value="" max="{{ date('Y-m-d') }}" onchange="clearInputError(this)" name="members[${index}][member_dob]" class="form-input member_dob" placeholder="Enter member date of birth" required>
                                 <div class="invalid-feedback input-error-message" id="member_dob_error_${index}">
                                     Please enter member date of birth.
                                 </div>

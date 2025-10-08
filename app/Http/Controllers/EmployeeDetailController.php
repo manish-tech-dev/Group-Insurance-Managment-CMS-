@@ -373,8 +373,12 @@ class EmployeeDetailController extends Controller
                     'message' => 'You have already raised a pending request',
                 ]);
              }
-             $existingRelationship = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', $member_id)->value('relationship');
-             if($existingRelationship == $realtionship){
+             $existingRelationship = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', $member_id)->first(['relationship','email','phone']);
+             if($existingRelationship){
+                $validateArr['user_email'] = $existingRelationship->email;
+                $validateArr['user_phone'] = $existingRelationship->phone;
+             }
+             if($existingRelationship && $existingRelationship->relationship == $realtionship){
                 unset($validateArr['user_relationship']);
              } 
         }else{
@@ -384,6 +388,12 @@ class EmployeeDetailController extends Controller
                     'success' => false,
                     'message' => 'You have already raised a pending request',
                 ]);
+            }
+
+            $existingEmployeeDetail = EmployeeDetail::with('user:id,email,contact_no')->where('employee_id', $formDataArray['employee_id'])->first();
+            if($existingEmployeeDetail){
+                $validateArr['user_email'] = $existingEmployeeDetail->user->email;
+                $validateArr['user_phone'] = $existingEmployeeDetail->user->contact_no;
             }
         }
         $raiseRequest = new RaiseRequest();

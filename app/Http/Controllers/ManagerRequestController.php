@@ -10,7 +10,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\CompanyDetail;
 use App\Models\EmployeeDetail;
+use App\Models\EmployeeMemberDetail;
 use Illuminate\Support\Facades\Validator;
+use App\Exports\ApprovedRequestExcelExport;
+use Maatwebsite\Excel\Facades\Excel;
 class ManagerRequestController extends Controller
 {
     public function getAllRaisedRequestsData($companyId, $employeeId = null, $type = null)
@@ -163,19 +166,28 @@ class ManagerRequestController extends Controller
             ->where('employee_id', $employeeId)
             ->first(['id', 'user_id', 'employee_id']);
         $leaveEmployeeDate = $request->leaveEmployeeDate;
+        $memberRelationship = null;
+        if($memberId){
+            $memberRelationship = EmployeeMemberDetail::where('employee_id', $employeeId)
+                ->where('id', $memberId)
+                ->value('relationship');
+        }else if($userType == 'self'){
+            $memberRelationship = 'self';
+        }
         $jsonData = [
             'leave_employee_date' => $leaveEmployeeDate,
             'user_name' => $empUser->user->name,
             'user_email' => $empUser->user->email,
-            'user_contact_no' => $empUser->user->contact_no,
+            'user_phone' => $empUser->user->contact_no,
             'user_gender' => $empUser->user->gender,
             'user_dob' => $empUser->user->dob,
+            'user_relationship' => $memberRelationship,
             'type' => $userType,
         ];
         $request = RaiseRequest::create([
             'company_id' => $companyId,
             'employee_id' => $employeeId,
-            'user_id' => $empUser->user->id,
+            'user_id' => $userType == 'self' ? $empUser->user->id : null,
             'new_data' => json_encode($jsonData),
             'request_type' => 'leave',
             'status' => 'pending',
@@ -240,7 +252,7 @@ class ManagerRequestController extends Controller
         $raiseRequest->employee_id = $employeeId;
         $raiseRequest->new_data = json_encode($newEmployeeData);
         $raiseRequest->request_type = 'add';
-        $raiseRequest->user_type = 'employee';
+        $raiseRequest->user_type = 'self';
         $raiseRequest->status = 'pending';
         $raiseRequest->created_by = Auth::user()->id;
         $raiseRequest->save();
@@ -268,5 +280,23 @@ class ManagerRequestController extends Controller
             'success' => true,
             'message' => 'Request to add employee account request raised successfully',
         ]);
+    }
+
+    public function exportApprovedRequestsData(Request $request)    
+    {
+        try{
+            $companyId = base64_decode($request->companyId, true);
+            $approvedRequests = RaiseRequest::with('employeeDetail')
+            ->with('employeeMemberDetail')
+            ->where('company_id', $companyId)->where('status', 'approved')->get();
+            $exportExcel = new ApprovedRequestExcelExport($approvedRequests);
+            return Excel::download($exportExcel, 'approved_requests_data.xlsx');
+        }catch(\Exception $e){
+            return response()->json([
+                'success' => false,
+                'message' => 'Error exporting approved requests data',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 }
