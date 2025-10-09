@@ -429,52 +429,51 @@
                     <!-- Approved Requests Section -->
                     <div class="tab-content" id="approvedRequests-tab">
                         <div class="tab-panel">
-                        <div style="padding: 15px 0px 0px 24px;">
-                            <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
-                                <span class="d-flex align-items-center gap-2">
-                                    <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
-                                    </svg>
-                                    Approved Requests
-                                </span>
-                                <a class="action-link add-employee-link" href="javascript:void(0)" onclick="exportApprovedRequests('{{$companyBase64Id}}')">
-                                    <i class="bi bi-file-earmark-spreadsheet"></i>
-                                    Export Requests
-                                </a>
+                            <div style="padding: 15px 0px 0px 24px;">
+                                <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
+                                    <span class="d-flex align-items-center gap-2">
+                                        <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                        </svg>
+                                        Approved Requests
+                                    </span>
+                                    <a class="action-link add-employee-link" href="javascript:void(0)" onclick="exportApprovedRequests('{{$companyBase64Id}}')">
+                                        <i class="bi bi-file-earmark-spreadsheet"></i>
+                                        Export Requests
+                                    </a>
+                                </div>
+                                <div class="tab-panel-subtitle">
+                                    Manage and view all approved requests for this company
+                                </div>
                             </div>
-                            <div class="tab-panel-subtitle">
-                                Manage and view all approved requests for this company
-                            </div>
-                        </div>
-                        <div class="table-preview">
-                            <div class="table-container server-side-table-renderer">
-                                @include('approved_raised_requests_listing', compact('companyBase64Id'))
+                            <div class="table-preview">
+                                <div class="table-container server-side-table-renderer">
+                                    @include('approved_raised_requests_listing', compact('companyBase64Id'))
+                                </div>
                             </div>
                         </div>
                     </div>
-
+                    
                     <!-- Closed Requests Section -->
                     <div class="tab-content" id="closedRequests-tab">
-                        <div class="tab-panel">
-                        <div style="padding: 24px 0px 0px 24px;">
-                            <div class="tab-panel-title">
-                                <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
-                                </svg>
-                                Closed Requests
-                            </div>
-                            <div class="tab-panel-subtitle">
-                                Manage closed requests for this company
-                            </div>
-                            </div>
-                                <!-- Closed Raised Requests will be loaded here -->
-                            <div id="closedRequests-content" class="server-side-table-renderer">
-                                @include('closed_raised_requests_listing', compact('companyBase64Id'))
-                            </div>
+                    <div class="tab-panel">
+                    <div style="padding: 24px 0px 0px 24px;">
+                        <div class="tab-panel-title">
+                            <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                            </svg>
+                            Closed Requests
+                        </div>
+                        <div class="tab-panel-subtitle">
+                            Manage closed requests for this company
+                        </div>
+                        </div>
+                            <!-- Closed Raised Requests will be loaded here -->
+                        <div id="closedRequests-content" class="server-side-table-renderer">
+                            @include('closed_raised_requests_listing', compact('companyBase64Id'))
                         </div>
                     </div>
-
-                 </div>
+                    </div>
              </div>
         </div>
     </div>

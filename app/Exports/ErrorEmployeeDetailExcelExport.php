@@ -10,10 +10,17 @@ class ErrorEmployeeDetailExcelExport implements FromCollection, WithHeadings, Wi
 
     protected $rawData;
     protected $errors;
+    protected $isRequestExists = false;
     public function __construct($rawData)
     {
         $this->rawData = $rawData;
         $this->errors = $rawData->errors;
+        foreach($this->rawData->allRows as $key => $res){
+            if(isset($res['requestid']) && $res['requestid']){
+                $this->isRequestExists = true;
+                break;
+            }
+        }
         
     }
 
@@ -43,19 +50,30 @@ class ErrorEmployeeDetailExcelExport implements FromCollection, WithHeadings, Wi
 
     public function headings(): array
     {
-        return [
-            'EmployeeId','Name','Email','Phone','Gender','Dob','Relationship','Policy Start Date','Policy End Date','UHID','Sum Insured','Status'
-        ];
+        if($this->isRequestExists){
+            return [
+                'RequestId','EmployeeId','Name','Email','Phone','Gender','Dob','Relationship','Policy Start Date','Policy End Date','UHID','Sum Insured','Status'
+            ];
+        }else{
+            return [
+                'EmployeeId','Name','Email','Phone','Gender','Dob','Relationship','Policy Start Date','Policy End Date','UHID','Sum Insured','Status'
+            ];
+        }
     }
 
     public function styles(Worksheet $sheet)
     {
         // Make header bold
-        $sheet->getStyle('A1:L1')->getFont()->setBold(true);
-
+        if($this->isRequestExists){
+            $sheet->getStyle('A1:M1')->getFont()->setBold(true);
+            $sheet->getStyle('M')->getAlignment()->setWrapText(true);
+        }else{
+            $sheet->getStyle('A1:L1')->getFont()->setBold(true);
+            $sheet->getStyle('L')->getAlignment()->setWrapText(true);
+        }
         // Auto wrap text in "Error Message" column
-        $sheet->getStyle('L')->getAlignment()->setWrapText(true);
-        
+
+
         // Set column widths based on content
         $sheet->getColumnDimension('A')->setAutoSize(true); // EmployeeId
         $sheet->getColumnDimension('B')->setAutoSize(true); // Name
@@ -69,12 +87,22 @@ class ErrorEmployeeDetailExcelExport implements FromCollection, WithHeadings, Wi
         $sheet->getColumnDimension('J')->setAutoSize(true); // UHID
         $sheet->getColumnDimension('K')->setAutoSize(true); // Sum Insured
         $sheet->getColumnDimension('L')->setAutoSize(true); // Status
+        $sheet->getColumnDimension('M')->setAutoSize(true); // RequestId
 
-        // Set Error column font color red
-        $highestRow = $sheet->getHighestRow();
-        foreach($this->errors as $key => $error){
-            $rowNumber = $key + 2;
-            $sheet->getStyle("L{$rowNumber}")->getFont()->getColor()->setRGB('FF0000');
+
+        if($this->isRequestExists){
+            $highestRow = $sheet->getHighestRow();
+            foreach($this->errors as $key => $error){
+                $rowNumber = $key + 2;
+                $sheet->getStyle("M{$rowNumber}")->getFont()->getColor()->setRGB('FF0000');
+            }
+        }else{
+            // Set Error column font color red
+            $highestRow = $sheet->getHighestRow();
+            foreach($this->errors as $key => $error){
+                $rowNumber = $key + 2;
+                $sheet->getStyle("L{$rowNumber}")->getFont()->getColor()->setRGB('FF0000');
+            }
         }
         // $sheet->getStyle("D2:D{$highestRow}")->getFont()->getColor()->setRGB('FF0000');
 

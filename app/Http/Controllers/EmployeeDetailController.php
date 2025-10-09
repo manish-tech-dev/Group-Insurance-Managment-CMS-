@@ -57,30 +57,42 @@ class EmployeeDetailController extends Controller
             foreach($import->validRows as $row){
                 try{
                     DB::transaction(function() use ($row,$companyId,$uploadedFileName){
+                        $requestId =  $row['requestid'] ?? null; 
                         $name = $row['name'];
                         $email = $row['email'];
                         $phone = $row['phone'];
                         $gender = $row['gender'];
                         $dob = $row['dob'];
-                        $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
                         $relationship = $row['relationship'];
                         $policyStartDate = $row['policy_start_date'];
                         $policyEndDate = $row['policy_end_date'];
                         $uhid = $row['uhid'];
                         $sumInsured = $row['sum_insured'];
                         
+                        $requestResult = null;
+                        if($requestId){
+                            $requestResult = RaiseRequest::where('id', $requestId)->where('status', 'approved')->first();
+                            // if($requestResult->request_type == 'add'){
+                            //     $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
+                            // }else{
+                                $employeeId = $row['employeeid'];
+                            // }
+                        }else{
+                            $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
+                        }
 
                         if($relationship && strtolower($relationship) == 'self'){
                             $employeeDetail = EmployeeDetail::with('user')->where('employee_id', $employeeId)->first();
                             $user_id = null;
                             if($employeeDetail && $employeeDetail->user){
+                                $user = User::find($employeeDetail->user_id);
                                 $employeeDetail->user->name = $name;
                                 $employeeDetail->user->gender =  config('constant.gender_type')[$gender];
                                 $employeeDetail->user->dob = $dob;
-                                $employeeDetail->user->role_id = 5;
-                                $employeeDetail->user->password = Hash::make('admin123');
+                                $employeeDetail->user->role_id = $user->role_id;
+                                $employeeDetail->user->password = Hash::make('emp123');
                                 $employeeDetail->user->save();
-                                $user_id = $employeeDetail->user->id;
+                                $user_id = $user->id;
                             }else{
                                 $user = new User();
                                 $user->name = $name;
@@ -110,21 +122,42 @@ class EmployeeDetailController extends Controller
                             );
                         }
                         if($relationship && strtolower($relationship) != 'self'){
-                            $employeeMemberDetail = EmployeeMemberDetail::Create(
-                                [
-                                    'employee_id' => $employeeId,
-                                    'name' => $name,
-                                    'email' => $email,
-                                    'phone' => $phone,
-                                    'gender' => config('constant.gender_type')[$gender],    
-                                    'dob' => $dob,
-                                    'relationship' => strtolower($relationship),
-                                    'policy_start_date' => $policyStartDate,
-                                    'policy_end_date' => $policyEndDate,
-                                    'uhid' => $uhid,
-                                    'sum_insured' => $sumInsured
-                                ]
-                            );
+
+                            if(($requestResult && $requestResult->request_type == 'add') || !$requestResult){
+                                $employeeMemberDetail = EmployeeMemberDetail::Create(
+                                    [
+                                        'employee_id' => $employeeId,
+                                        'name' => $name,
+                                        'email' => $email,
+                                        'phone' => $phone,
+                                        'gender' => config('constant.gender_type')[$gender],    
+                                        'dob' => $dob,
+                                        'relationship' => strtolower($relationship),
+                                        'policy_start_date' => $policyStartDate,
+                                        'policy_end_date' => $policyEndDate,
+                                        'uhid' => $uhid,
+                                        'sum_insured' => $sumInsured
+                                    ]
+                                );
+                            }else{
+                                $employeeMemberDetail = EmployeeMemberDetail::where('id', $requestResult->member_id)->first();
+                                $employeeMemberDetail->name = $name;
+                                $employeeMemberDetail->email = $email;
+                                $employeeMemberDetail->phone = $phone;
+                                $employeeMemberDetail->gender = config('constant.gender_type')[$gender];
+                                $employeeMemberDetail->dob = $dob;
+                                $employeeMemberDetail->relationship = strtolower($relationship);
+                                $employeeMemberDetail->policy_start_date = $policyStartDate;
+                                $employeeMemberDetail->policy_end_date = $policyEndDate;
+                                $employeeMemberDetail->uhid = $uhid;
+                                $employeeMemberDetail->sum_insured = $sumInsured;
+                                $employeeMemberDetail->save();
+                            }
+                        }
+
+                        if($requestId){
+                            $requestResult->status = 'closed';
+                            $requestResult->save();
                         }
                     });
                 }catch(\Exception $e){
