@@ -65,7 +65,6 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
         $index = $columnCount = 0;
         $isRequestExists = false;
         $employeeCount = $employeeEmail = $employeePhone = $employeeId = $selfEmployeeId = $selfEmployeeMembers = [];
-        $newAddSelfEmployee = [];
         $requestResult = null;
         foreach ($collection as $row) {
             $rowData = $row->toArray();
@@ -151,10 +150,19 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
 
             if($isRequestExists){
                 if($rowData['requestid']){
+                    $existsingRequestCompanyId = RaiseRequest::where('id', $rowData['requestid'])->value('company_id');
+                    if($existsingRequestCompanyId != $this->companyId){
+                        $this->errors[] = 'Invalid Company Details To Update the Employee Details';
+                        return;
+                    }
                     $requestResult = RaiseRequest::where('employee_id', $rowData['employeeid'])
                     ->where('id', $rowData['requestid'])
+                    ->where('company_id', $this->companyId)
                     ->where('status', 'approved')
                     ->first();
+                    if(empty($requestResult)){
+                        $this->errors[$index] = 'Request ID: ' . $rowData['requestid'] . ' is not found';
+                    }
                 }else{
                     $this->errors[$index] = 'Request ID is required';
                 }
@@ -202,7 +210,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
             }else{
                 $mainEmployeeId = 'emp_'.$this->companyId.'_'.$rowData['employeeid'];
             }
-            $employeeDetail = EmployeeDetail::where('employee_id', $mainEmployeeId)->first();
+            $employeeDetail = EmployeeDetail::where('employee_id', $mainEmployeeId)->where('company_id', $this->companyId)->first();
             if(!$employeeDetail){
                 $CustomRules['email'] = $rowData['relationship'] == 'self' ? 'required|email|unique:users,email' : 'nullable|email';
                 $CustomRules['phone'] = $rowData['relationship'] == 'self' ? 'required|regex:/^[0-9\-\(\)\s]+$/|unique:users,contact_no' : 'nullable|regex:/^[0-9\-\(\)\s]+$/';

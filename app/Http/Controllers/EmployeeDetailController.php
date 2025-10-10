@@ -86,12 +86,10 @@ class EmployeeDetailController extends Controller
                             $user_id = null;
                             if($employeeDetail && $employeeDetail->user){
                                 $user = User::find($employeeDetail->user_id);
-                                $employeeDetail->user->name = $name;
-                                $employeeDetail->user->gender =  config('constant.gender_type')[$gender];
-                                $employeeDetail->user->dob = $dob;
-                                $employeeDetail->user->role_id = $user->role_id;
-                                $employeeDetail->user->password = Hash::make('emp123');
-                                $employeeDetail->user->save();
+                                $user->name = $name;
+                                $user->gender =  config('constant.gender_type')[$gender];
+                                $user->dob = $dob;
+                                $user->save();
                                 $user_id = $user->id;
                             }else{
                                 $user = new User();

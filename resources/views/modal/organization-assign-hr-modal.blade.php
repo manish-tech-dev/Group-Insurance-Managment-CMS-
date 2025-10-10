@@ -269,8 +269,13 @@
             },
             success: function(response) {
                 if(response.success){
-                    toastr.success(response.message, 'Success');
-                    closeHrAccountModal();
+                        toastr.success(response.message, 'Success', {
+                            timeOut: 2000, // toast display time
+                            onHidden: function() {
+                                window.location.href = '{{ route("dashboard") }}';
+                            }
+                        });
+                    // closeHrAccountModal();
                 }else{
                     toastr.error(response.message, 'Error');
                     showError(document.getElementById('hr_user_email_address'), 'hr_user_email_address_error', response.message);

@@ -19,8 +19,7 @@ class MainController extends Controller
         
         $role = Auth::user()->role->name; 
         if($role == 'broker'){
-            $companyDetails = CompanyDetail::with('user', 'industryType')->get();
-            return view('broker.dashboard', compact('companyDetails'));
+            return view('broker.dashboard');
         }
         if($role == 'organization'){
             $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('user_id', Auth::user()->id)->first(); 

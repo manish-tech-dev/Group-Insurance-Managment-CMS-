@@ -27,12 +27,14 @@ class ManagerRequestController extends Controller
                 ->where('company_id', $companyId)->where('employee_id', $employeeId)
                 ->when($type, function($query) use ($type){
                     $query->where('status', $type);
-                });
+                })
+                ->orderBy('created_at', 'desc');
         } elseif (in_array($role, ['hr', 'organization', 'broker'])) {
             $allRaisedRequests = RaiseRequest::select('id', 'company_id', 'employee_id', 'new_data', 'status', 'user_type', 'created_at', 'request_type')
                 ->where('company_id', $companyId)->when($type, function($query) use ($type){
                     $query->where('status', $type);
-                });
+                })
+                ->orderBy('created_at', 'desc');
         } else {
             abort(403, 'Unauthorized');
         }
@@ -72,7 +74,7 @@ class ManagerRequestController extends Controller
                         </svg>
                         View
                     </a>';
-                if($status != 'approved'){
+                if($status == 'pending'){
                     $html .= '<a href="javascript:void(0)" onclick="approvedRaisedRequestsData(\''.$requestId.'\')" class="action-link approve" value="'.$requestId.'">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -243,6 +245,17 @@ class ManagerRequestController extends Controller
         
         $validated = $validator->validated();
         $employeeId = 'emp_'.$company_id.'_'.$validated['employee_id'];
+
+        $employeeDetail = EmployeeDetail::where('employee_id', $employeeId)->first();
+        if($employeeDetail){
+            return response()->json([
+                'success' => false,
+                'errors' => [
+                    'employee_id' => ['Employee ID: '.$validated['employee_id'].' already exists'],
+                ],
+                'message' => 'Employee ID: '.$validated['employee_id'].' already exists',
+            ], 422);
+        }
         $newEmployeeData = [
             'user_name' => $validated['employee_name'],
             'user_email' => $validated['employee_email'],
