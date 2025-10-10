@@ -14,6 +14,8 @@ use App\Models\IndustryType;
 use Illuminate\Support\Facades\Validator;
 use App\Models\EmployeeDetail;
 use Yajra\DataTables\Facades\DataTables;
+use App\Mail\EmailToOrganizationUser;
+use Illuminate\Support\Facades\Mail;
 class CompanyController extends Controller
 {
     /**
@@ -113,8 +115,9 @@ class CompanyController extends Controller
                 $user->name = 'organization user';
                 $user->email = $validated['company_email'];
                 $user->contact_no = $validated['company_phone'];
+                $tempPassword = 'admin123';
                 if (!$userId) {
-                    $user->password = Hash::make('admin123');
+                    $user->password = Hash::make($tempPassword);
                 }
                 $user->role_id = 3;
                 $user->save();
@@ -129,6 +132,15 @@ class CompanyController extends Controller
                 $companyDetails->state = strtolower($validated['state']);
                 $companyDetails->company_phone = $validated['company_phone'];
                 $companyDetails->user_id = $companyDetails->user_id ?? $user->id;
+                if(!$userId){
+                    $emailValue = [
+                        'userName' => $user->name,
+                        'email' => $user->email,
+                        'password' => $tempPassword,
+                        'CompanyName' => $validated['company_name']
+                    ];
+                    Mail::to($validated['company_email'])->send(new EmailToOrganizationUser($emailValue));
+                }
                 $companyDetails->save();
 
                 $message = ($requestId) ? 'Company details updated successfully' : 'Company details saved successfully';
