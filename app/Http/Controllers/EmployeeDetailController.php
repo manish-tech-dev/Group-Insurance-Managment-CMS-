@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use App\Models\RaiseRequest;
 use App\Models\CompanyInsurancePlanDetail;
 use App\Http\Controllers\ManagerRequestController;
+use App\Jobs\SendEmployeeWelcomeEmailJob;
 class EmployeeDetailController extends Controller
 {
     public function importEmployeeDetails(Request $request)
@@ -92,6 +93,8 @@ class EmployeeDetailController extends Controller
                                 $user->save();
                                 $user_id = $user->id;
                             }else{
+
+                                $tempPassword = 'emp123';
                                 $user = new User();
                                 $user->name = $name;
                                 $user->email = $email;
@@ -99,9 +102,18 @@ class EmployeeDetailController extends Controller
                                 $user->gender =  config('constant.gender_type')[$gender];
                                 $user->dob = $dob;
                                 $user->role_id = 5;
-                                $user->password = Hash::make('emp123');
+                                $user->password = Hash::make($tempPassword);
                                 $user->save();
                                 $user_id = $user->id;
+
+                                $companyName = CompanyDetail::find($companyId)->company_name;
+                                $emailValue = [
+                                    'userName' => $name,
+                                    'email' => $user->email,
+                                    'password' => $tempPassword,
+                                    'CompanyName' => $companyName
+                                ];
+                                SendEmployeeWelcomeEmailJob::dispatch($emailValue);
                             }
 
 

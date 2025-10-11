@@ -38,6 +38,22 @@ class InsurancePolicyController extends Controller
         if($insuranceId &&$companyInsurancePlanDetails){
             $companyId = $companyInsurancePlanDetails->company_id;
         }
+        $policyDocument = [];
+        if(isset($request->policy_file_upload_status) && $request->policy_file_upload_status == 'false') {
+            if($request->hasFile('policy_file')){
+                $policyFile = $request->file('policy_file');
+                $policyDocExtension = $policyFile->getClientOriginalExtension();
+                $policyDocOriginalName = $policyFile->getClientOriginalName();
+                $customFileName = time().'_'.$policyDocExtension;
+                $policyFile->move(public_path('uploads/insurance_plan_document'), $customFileName);
+                $policyDocument = [
+                    'original_name' => $policyDocOriginalName,
+                    'uploaded_name' => $customFileName,
+                    'uploaded_path' => 'uploads/insurance_plan_document/'.$customFileName,
+                ];
+                $companyInsurancePlanDetails->policy_document = json_encode($policyDocument);
+            }
+        }
         $companyInsurancePlanDetails->company_id = $companyId;
         $companyInsurancePlanDetails->insurer_id = $validated['insurer_item'];
         $companyInsurancePlanDetails->premium_amount = $validated['premium_amount'];

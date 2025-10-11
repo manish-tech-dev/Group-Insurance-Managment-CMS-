@@ -7,7 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
-
+use App\Models\User;
 class PasswordResetLinkController extends Controller
 {
     /**
@@ -28,6 +28,13 @@ class PasswordResetLinkController extends Controller
         $request->validate([
             'email' => ['required', 'email'],
         ]);
+
+        $userEmail = $request->email;
+        $isExist = User::where('email', $userEmail)->value('id');
+        if(empty($isExist) || $isExist==null){
+            return back()->withInput($request->only('email'))
+                        ->withErrors(['email' => 'Email not found']);
+        }
 
         // We will send the password reset link to this user. Once we have attempted
         // to send the link, we will examine the response then see the message we

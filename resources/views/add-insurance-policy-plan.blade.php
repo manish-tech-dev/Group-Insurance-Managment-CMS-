@@ -9,6 +9,7 @@
     $planType = config('constant.policy_type') ?? [];
     $insuranceInsurer =  $insuranceTpa = $insuranceType = null;  
     $title = 'Add';     
+    $insurancePolicyDocument = [];
     if($insuranceDetails){
         $insuranceId = $insuranceDetails->id;
         $insurancePolicyNumber = $insuranceDetails->policy_number;
@@ -20,8 +21,52 @@
         $insuranceFloatBalance = $insuranceDetails->float_balance;
         $insuranceInsurer = $insuranceDetails->insurer_id;
         $title = 'Edit';
+        $insurancePolicyDocument = json_decode($insuranceDetails->policy_document, true);
     }
 ?>
+<style>
+      .policy_file_input_container {
+            border: 2px dashed #ced4da;
+            border-radius: 5px;
+            padding: 7px;
+            text-align: center;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: flex;
+            justify-content: left;
+            gap: 10px;
+            align-items: center;
+            padding-left: 20px;
+        }
+
+        .policy_file_input_container:hover {
+            border-color: #007bff;
+            background: #f8f9ff;
+        }
+
+        .policy_file_input_container i {
+            font-size: 24px;
+            color: #6c757d;
+        }
+
+        .policy_file_input_container p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 14px;
+        }
+
+        .policy_file_input_container.uploaded {
+            border-color: #28a745 !important;
+            background: #d4edda;
+        }
+
+        .policy_file_input_container.is-invalid {
+            border-color: #dc3545 !important;
+            background: #f8d7da;
+        }
+</style>
 <!-- Page Header -->
 <div class="page-header">
     <div class="header-content">
@@ -50,9 +95,10 @@
             </section>
         <div class="form-container">
 
-            <form id="addInsurancePolicyPlanForm" class="form-item-container" novalidate>
+            <form id="addInsurancePolicyPlanForm"  enctype="multipart/form-data" class="form-item-container" novalidate >
                 <input type="hidden" name="company_id" value="{{ $companyId }}">
                 <input type="hidden" name="insurance_id" value="{{ $insuranceDetails->id ?? '' }}">
+                <input type="hidden" id="policy_file_upload_status" name="policy_file_upload_status" value="{{ $insuranceDetails && $insurancePolicyDocument['uploaded_path'] ? 'true' : 'false' }}">
                 <div class="form-row">
                     <!-- Insurer Name -->
                     <div class="form-section input-item-container">
@@ -162,6 +208,23 @@
                     </div>
                 </div>
 
+                <div class="form-row">
+                    <div class="form-section input-item-container">
+                        <label for="policy_file" class="form-label">
+                            Master Policy File <span class="required">*</span>
+                        </label>
+                        <div class="policy_file_input_container {{ $insuranceDetails && $insurancePolicyDocument['uploaded_path'] ? 'uploaded' : '' }}" id="policy_file_container" onclick="document.getElementById('policy_file').click()" title="Click to upload JPG, PNG, JPEG, PDF file">
+                            <i class="fa fa-cloud-upload"></i>
+                            <p>{{ $insuranceDetails && $insurancePolicyDocument['uploaded_name'] ? $insurancePolicyDocument['uploaded_name'] : 'Click to Upload Policy Document' }}</p>
+                        </div>  
+                        <input type="file" class="form-control hidden" id="policy_file" name="policy_file" accept=".pdf,.jpg,.jpeg,.png" onchange="handlePolicyFileUpload(this)" required>
+                        <small class="form-text">Accepted formats: PDF (Max size: 5MB)</small>
+                        <div class="invalid-feedback" id="policy_file_error">
+                            Please Upload a valid Policy Document.
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Form Actions -->
                 <div class="form-actions">
                     <button type="button" class="btn btn-primary" onclick="submitCompanyInsuranceDetailsForm()">
@@ -187,17 +250,53 @@
 </div>
 
 <script>
+
+    function handlePolicyFileUpload(obj) {
+        const file = obj.files[0];
+        const inputId = obj.id;
+        const errorClass = inputId + '_error';
+        const container = document.getElementById(inputId + '_container');
+        clearError(container);
+
+        if (file) {
+            let is_uploaded = true;
+            if (!['application/pdf'].includes(file.type)) {
+                is_uploaded = false;
+                showError(container, errorClass, 'Please upload a valid file format for policy document.');
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                is_uploaded = false;
+                showError(container, errorClass, 'Please upload a file size less than 5MB for policy document.');
+            }
+            if (is_uploaded) {
+                obj.parentElement.querySelector('.policy_file_input_container i').classList.replace('fa-cloud-upload','fa-check-circle');
+                obj.parentElement.querySelector('.policy_file_input_container p').textContent = file.name;
+                obj.parentElement.querySelector('.policy_file_input_container').classList.add('uploaded');
+                document.getElementById('policy_file_upload_status').value = 'false';
+            } else {
+                obj.parentElement.querySelector('.policy_file_input_container i').classList.replace('fa-check-circle','fa-cloud-upload');
+                obj.parentElement.querySelector('.policy_file_input_container p').textContent = 'Click to Upload Policy Document';
+                obj.parentElement.querySelector('.policy_file_input_container').classList.remove('uploaded');
+                obj.parentElement.querySelector('.policy_file_input_container').classList.add('is-invalid');
+            }
+        } else {
+            showError(container, errorClass, 'Please Upload a valid policy document.');
+        }
+    }
+
     function submitCompanyInsuranceDetailsForm() {
         if (validateCompanyInsuranceDetailsForm()) {
-            $formData = $('#addInsurancePolicyPlanForm').serialize();
-            console.log($formData);
+            var formElement = document.getElementById('addInsurancePolicyPlanForm');
+            var formData = new FormData(formElement);
             $.ajax({
                 url: '{{ route('policyPlan.store') }}',
                 type: 'POST',
                 headers: {
                     'X-CSRF-TOKEN' : '{{csrf_token()}}'
                 },
-                data: $formData,
+                data: formData,
+                processData: false,  
+                contentType: false, 
                 success: function(response) {
                     if(response.success){
                         toastr.success(response.message, 'Success', {
@@ -287,6 +386,14 @@
             showError(planType, 'policy_type_error');
             isValid = false;
         }
+
+        // Validate Policy File
+        const policyFile = document.getElementById('policy_file_container');
+        if (!policyFile.classList.contains('uploaded')) {
+            document.getElementById('policy_file_container').classList.add('is-invalid');
+            isValid = false;
+        }
+
         if (isValid == false) {
             window.scrollTo({
                 top: 0,

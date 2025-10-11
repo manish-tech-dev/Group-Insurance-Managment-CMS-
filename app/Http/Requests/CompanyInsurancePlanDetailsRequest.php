@@ -30,6 +30,7 @@ class CompanyInsurancePlanDetailsRequest extends FormRequest
             'end_date' => 'required|date|after:start_date',
             'tpa_item' => 'required',
             'policy_type' => 'required|string',
+            'policy_file' => $this->policy_file_upload_status == 'true' ? 'nullable|file|mimes:pdf|max:5120' : 'required|file|mimes:pdf|max:5120',
         ];
     }
 
@@ -51,6 +52,10 @@ class CompanyInsurancePlanDetailsRequest extends FormRequest
             'tpa_item.required' => 'TPA name is required.',
             'plan_type.required' => 'Plan type is required.',
             'plan_type.string' => 'Plan type must be a string.',
+            'policy_file.required' => 'Policy file is required.',
+            'policy_file.file' => 'Policy file must be a file.',
+            'policy_file.mimes' => 'Policy file must be a PDF file.',
+            'policy_file.max' => 'Policy file must be less than 5MB.',
         ];
     }
 }

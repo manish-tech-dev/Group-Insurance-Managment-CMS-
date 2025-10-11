@@ -16,6 +16,7 @@ use App\Models\EmployeeDetail;
 use Yajra\DataTables\Facades\DataTables;
 use App\Mail\EmailToOrganizationUser;
 use Illuminate\Support\Facades\Mail;
+use App\Mail\EmailToAssignHrRole;
 class CompanyController extends Controller
 {
     /**
@@ -249,15 +250,24 @@ class CompanyController extends Controller
 
         $employeeDetail = EmployeeDetail::where('user_id', $hr_id)->where('company_id', $companyId)->first();
         if($employeeDetail){
+            $tempPassword = 'hr123';
             // To make this user as hr
             $hr_result->role_id = 4;
-            $hr_result->password = Hash::make('admin123');
+            $hr_result->password = Hash::make($tempPassword);
             $hr_result->save();
 
             // To make this user as hr
             $employeeDetail->is_hr = true;
             $employeeDetail->save();
 
+            $companyName = CompanyDetail::find($companyId)->company_name;
+            $emailValue = [
+                'userName' => $hr_result->name,
+                'email' => $hr_result->email,
+                'password' => $tempPassword,
+                'CompanyName' => $companyName
+            ];
+            Mail::to($hr_result->email)->send(new EmailToAssignHrRole($emailValue));
             return response()->json([
                 'success' => true,
                 'message' => 'HR account assigned successfully',
