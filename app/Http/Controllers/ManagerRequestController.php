@@ -14,6 +14,8 @@ use App\Models\EmployeeMemberDetail;
 use Illuminate\Support\Facades\Validator;
 use App\Exports\ApprovedRequestExcelExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
 class ManagerRequestController extends Controller
 {
     public function getAllRaisedRequestsData($companyId, $employeeId = null, $type = null)
@@ -67,14 +69,15 @@ class ManagerRequestController extends Controller
             ->addColumn('actions', function ($request) {
                 $requestId = base64_encode($request->id);
                 $status = $request->status;
-                $html = '<a href="javascript:void(0)" class="action-link view" value="'.$requestId.'">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                $html = '';
+                $html.= '<a href="javascript:void(0)" class="action-link view" onclick="editRaisedRequestsData(\''.$requestId.'\')" value="'.$requestId.'">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                             <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                         </svg>
-                        View
+                        Edit
                     </a>';
-                if($status == 'pending'){
+                if($status == 'pending' && (Gate::allows('hr')||Gate::allows('isOrganization'))){
                     $html .= '<a href="javascript:void(0)" onclick="approvedRaisedRequestsData(\''.$requestId.'\')" class="action-link approve" value="'.$requestId.'">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -83,8 +86,8 @@ class ManagerRequestController extends Controller
                         Approve
                     </a>';
                 }
-                    return $html;
-            })
+                return $html;
+            }) 
             ->rawColumns(['actions'])
             ->filterColumn('user_type', function($query, $keyword) {
                 $query->where('user_type', 'like', "%{$keyword}%");
@@ -314,5 +317,45 @@ class ManagerRequestController extends Controller
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+
+    public function leaveEmployeeOrMemberAccountRequest() {
+        $today = Carbon::today()->toDateString();
+        $currentLeaveRequest = RaiseRequest::where('status', 'approved')
+                        ->where('request_type', 'leave')
+                        ->where('new_data->leave_employee_date', '<=', $today)
+                        ->get();
+        if($currentLeaveRequest->isEmpty()){
+            return response()->json([
+                'success' => true,
+                'message' => 'No leave employee or member account request found',
+            ]);
+        }
+        foreach ($currentLeaveRequest as $leaveRequest) {
+            if($leaveRequest->user_type == 'member'){
+                $leaveRequest->employeeMemberDetail->delete();
+            }else{
+                $leaveRequest->user->delete();
+            }
+            $leaveRequest->status = 'closed';
+            $leaveRequest->save();   
+            $leaveRequest->delete(); 
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Leave employee or member account request closed successfully',
+        ]);
+    
+    }
+
+    public function editRaisedRequestModal(Request $request)
+    {
+        $requestId = base64_decode($request->id, true);
+        $raisedRequest = RaiseRequest:: with('companyDetail:id,company_name')->find($requestId);
+        if(!$raisedRequest){
+            return response()->json(['status' => false, 'message' => 'Request not found'], 404);
+        }
+        return view('modal.edit-raised-request-modal', compact('raisedRequest'));
     }
 }

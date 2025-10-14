@@ -17,12 +17,15 @@
             <th><span>STATUS</span></th>
             <th><span>CREATED AT</span></th>
             <th><span>REQUEST TYPE</span></th>
-            @if(!$isEmployee)
             <th><span>ACTIONS</span></th>
-            @endif
         </tr>
     </thead>
 </table>
+ <!--   Edit Raised Requests Modal -->
+ <div class="modal fade" id="editRaisedRequestsModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-container" id="editRaisedRequestsModalContent">
+    </div>
+</div>
 
 <script>
     $(document).ready(function() {
@@ -36,10 +39,8 @@
             { data: 'status', name: 'status' },
             { data: 'created_at', name: 'created_at' },
             { data: 'request_type', name: 'request_type' },
+            { data: 'actions', name: 'actions' }
         ];
-        if(isEmployee == false){
-            columns.push({ data: 'actions', name: 'actions' });
-        }
         // Destroy existing DataTable if it exists
         if ($.fn.DataTable.isDataTable('#allRequests-table')) {
             $('#allRequests-table').DataTable().destroy();
@@ -116,5 +117,37 @@
                 }
             });
         }
+    }
+
+    function editRaisedRequestsData(requestId){
+        if(!requestId){
+            toastr.error('Request ID is required', 'Error');
+            return;
+        }
+        $.ajax({
+            url: "{{ route('edit.raised.request.modal') }}",
+            type: "POST",
+            data: { id: requestId },
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                // if(response.status){
+                    $('#editRaisedRequestsModalContent').html(response);
+                    $('#editRaisedRequestsModal').modal('show');
+                // }else{
+                //     toastr.error(response.message, 'Error');
+                // }
+            },   
+            beforeSend: function() {
+                $("#spinner-loader").show();
+            },
+            complete: function() {
+                $("#spinner-loader").hide();
+            },
+            error: function(xhr, status, error) {
+                toastr.error(xhr.responseJSON.error, 'Error');
+            }
+        });
     }
 </script>

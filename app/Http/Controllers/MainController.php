@@ -22,7 +22,11 @@ class MainController extends Controller
             return view('broker.dashboard');
         }
         if($role == 'organization'){
-            $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('user_id', Auth::user()->id)->first(); 
+            $companyDetails = CompanyDetail::with('user')
+            ->with('insurancePlan')
+            ->with('industryType')
+            ->withCount('employeeDetail')
+            ->where('user_id', Auth::user()->id)->first(); 
             $companyId = $companyDetails->id;
             return view('organization.dashboard', compact('companyDetails', 'companyId'));
         }

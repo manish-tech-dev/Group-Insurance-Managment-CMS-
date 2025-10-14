@@ -215,7 +215,7 @@
                         </label>
                         <div class="policy_file_input_container {{ $insuranceDetails && $insurancePolicyDocument['uploaded_path'] ? 'uploaded' : '' }}" id="policy_file_container" onclick="document.getElementById('policy_file').click()" title="Click to upload JPG, PNG, JPEG, PDF file">
                             <i class="fa fa-cloud-upload"></i>
-                            <p>{{ $insuranceDetails && $insurancePolicyDocument['uploaded_name'] ? $insurancePolicyDocument['uploaded_name'] : 'Click to Upload Policy Document' }}</p>
+                            <p>{{ $insuranceDetails && $insurancePolicyDocument['original_name'] ? $insurancePolicyDocument['original_name'] : 'Click to Upload Policy Document' }}</p>
                         </div>  
                         <input type="file" class="form-control hidden" id="policy_file" name="policy_file" accept=".pdf,.jpg,.jpeg,.png" onchange="handlePolicyFileUpload(this)" required>
                         <small class="form-text">Accepted formats: PDF (Max size: 5MB)</small>

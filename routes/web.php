@@ -28,6 +28,7 @@ Route::get('/', function () {
     return view('auth.login');
 });
 
+Route::get('/leave-request', [ManagerRequestController::class, 'leaveEmployeeOrMemberAccountRequest'])->name('leave.request');
 
 Route::middleware(['auth', 'verified', 'role:admin|broker|organization|employee|hr'])
     ->get('/dashboard', [MainController::class, 'dashboard'])
@@ -46,6 +47,7 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employ
     Route::post('/approved-raised-requests-data', [ManagerRequestController::class, 'approvedRaisedRequestsData'])->name('approved.raised.requests.data');
     Route::post('/employee/leave', [ManagerRequestController::class, 'leaveEmployee'])->name('employee.leave');
     Route::post('/employee/leave/modal', [ManagerRequestController::class, 'leaveEmployeeModal'])->name('employee.leave.modal');
+    Route::post('/edit-raised-request-modal', [ManagerRequestController::class, 'editRaisedRequestModal'])->name('edit.raised.request.modal');
 });
 
 

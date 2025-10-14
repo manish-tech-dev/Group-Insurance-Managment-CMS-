@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\EmployeeDetail;
+use Illuminate\Database\Eloquent\SoftDeletes;
 class RaiseRequest extends Model
 {
-    use HasFactory;
+    use HasFactory , SoftDeletes;
 
     protected $table = 'raised_request_details';
 
@@ -19,5 +20,13 @@ class RaiseRequest extends Model
 
     public function employeeMemberDetail(){
         return $this->belongsTo(EmployeeMemberDetail::class, 'member_id' , 'id');
+    }
+
+    public function user(){
+        return $this->belongsTo(User::class, 'user_id' , 'id');
+    }
+
+    public function companyDetail(){
+        return $this->belongsTo(CompanyDetail::class, 'company_id' , 'id');
     }
 }

@@ -33,7 +33,7 @@ class CompanyDetailsFormRequest extends FormRequest
             'company_email' => $this->user_id != null 
             ? 'required|email|max:255|unique:users,email,'.$this->user_id 
             : 'required|email|max:255|unique:users,email',
-            'company_phone' => 'required|max:20|regex:/^[\+]?[0-9\s\-\(\)]+$/',
+            'company_phone' => ['required', 'max:20', 'regex:/^[\+]?[0-9\s\-\(\)]+$/', Rule::unique('users', 'contact_no')->ignore($this->user_id),],
             'city' => 'required|string|max:255',
             'state' => 'required|string|max:255',
         ];

@@ -26,4 +26,9 @@ class CompanyDetail extends Model
     {
        return $this->belongsTo(CompanyInsurancePlanDetail::class,'insurance_plan_id','id');
     }
+
+    function employeeDetail()
+    {
+       return $this->hasMany(EmployeeDetail::class, 'company_id', 'id');
+    }
 }

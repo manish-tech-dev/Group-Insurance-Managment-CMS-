@@ -281,13 +281,14 @@
                     <div class="preview-section">
                         <div class="preview-title d-flex justify-content-between align-items-center">
                             <h3 class="">{{ $companyDetails?->company_name ?? 'N/A' }}</h3>
-
-                            @can('isOrganization')
-                                {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
-                                <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
-                                    <i class="bi bi-plus-circle"></i> Add HR Account
-                                </a>
-                            @endcan                            
+                            @if ($companyDetails->employee_detail_count > 0)
+                                @can('isOrganization')
+                                    {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
+                                    <a href="javascript:void(0)" onclick="openHrAccountModal('{{$companyBase64Id}}')">
+                                        <i class="bi bi-plus-circle"></i> Add HR Account
+                                    </a>
+                                @endcan                            
+                            @endif
                         </div>
                         @if ($companyDetails)
                             <div class="preview-card">
@@ -364,10 +365,12 @@
                                         </svg>
                                         Employee Management
                                     </span>
+                                    @if ($companyDetails->insurance_plan_id)
                                     <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
                                         <i class="bi bi-plus-circle"></i>
                                         Add Employee
                                     </a>
+                                    @endif
                                 </div>
                                 <div class="tab-panel-subtitle">
                                     Manage and view all employees associated with this company
@@ -483,10 +486,9 @@
         <div class="modal-dialog modal-dialog-centered modal-container" id="hrAccountModalContent">
         </div>
     </div>
-
-
+    
     <script>
-        
+
         function openHrAccountModal(companyId) {
             if(companyId){
                 $.ajax({

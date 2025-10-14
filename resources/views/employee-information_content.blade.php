@@ -181,10 +181,10 @@
                                                     @endphp
                                                     <tr>
                                                         <td>{{ $employeeMemberDetail->name }}</td>
-                                                        <td>{{ $employeeMemberDetail->email }}</td>
-                                                        <td>{{ $employeeMemberDetail->phone }}</td>
-                                                        <td>{{ $employeeMemberDetail->gender }}</td>
-                                                        <td>{{ $employeeMemberDetail->dob }}</td>
+                                                        <td>{{ $employeeMemberDetail->email ?? 'N/A' }}</td>
+                                                        <td>{{ $employeeMemberDetail->phone ?? 'N/A' }}</td>
+                                                        <td>{{ $employeeMemberDetail->gender ?? 'N/A' }}</td>
+                                                        <td>{{ $employeeMemberDetail->dob ?? 'N/A' }}</td>
                                                         <td>{{ ucwords($employeeMemberDetail->relationship) }}</td>
                                                         <td>
                                                             <div class="preview-card-content d-flex align-items-center gap-3">

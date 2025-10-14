@@ -192,7 +192,8 @@ class EmployeeDetailController extends Controller
         $companyId = base64_decode($companyId, true);
         $employeeDetails = EmployeeDetail::with('user')
             ->select('employee_details.*')
-            ->where('company_id', $companyId);
+            ->where('company_id', $companyId)
+            ->whereHas('user');
         return DataTables::eloquent($employeeDetails)
             ->addColumn('user_name', fn($employeeDetail) => $employeeDetail->user->name ?? '-')
             ->addColumn('user_email', fn($employeeDetail) => $employeeDetail->user->email ?? '-')
