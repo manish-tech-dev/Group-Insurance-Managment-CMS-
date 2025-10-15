@@ -41,7 +41,7 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employ
 
     Route::post('/edit-employee-member-details-modal', [EmployeeDetailController::class, 'showEmployeeMemberEditDetailsModal'])->name('employees.editDetails.modal');
     Route::post('/add-employee-member-details-modal', [EmployeeDetailController::class, 'showEmployeeMemberAddDetailsModal'])->name('employees.addDetails.modal');
-    Route::post('/request-to-update-details', [EmployeeDetailController::class, 'requestToUpdateDetails'])->name('employee.update.details');
+    Route::post('/request-to-update-details', [ManagerRequestController::class, 'requestToUpdateDetails'])->name('employee.update.details');
     Route::post('/request-to-add-member-details', [EmployeeDetailController::class, 'requestToAddMemberDetails'])->name('employee.add.member.details');
     Route::get('/all-raised-requests-data/{companyId}/{employeeId}/{type?}', [ManagerRequestController::class, 'getAllRaisedRequestsData'])->name('all.raised.requests.data');
     Route::post('/approved-raised-requests-data', [ManagerRequestController::class, 'approvedRaisedRequestsData'])->name('approved.raised.requests.data');

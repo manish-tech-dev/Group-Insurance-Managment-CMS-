@@ -73,11 +73,7 @@ class EmployeeDetailController extends Controller
                         $requestResult = null;
                         if($requestId){
                             $requestResult = RaiseRequest::where('id', $requestId)->where('status', 'approved')->first();
-                            // if($requestResult->request_type == 'add'){
-                            //     $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
-                            // }else{
-                                $employeeId = $row['employeeid'];
-                            // }
+                            $employeeId = $row['employeeid'];
                         }else{
                             $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
                         }
@@ -326,136 +322,6 @@ class EmployeeDetailController extends Controller
         $employeeId = $empResult->employee_id;
         $companyName = CompanyDetail::where('id', $companyId)->value('company_name');
         return view('modal.add-employee-member-modal', compact('companyId','employeeId','companyName'));
-    }
-
-    public function requestToUpdateDetails(Request $request)
-    {
-        $formDate =  $request->formDate;
-        parse_str($formDate, $formDataArray);
-        $existingSystemData = $request->existingSystemData;
-        $isMember = $formDataArray['isMember'];
-        $member_id = $isMember ? $formDataArray['member_id'] ?? null : null;
-        $rule = [
-            'user_name' => 'required|string|max:255',
-            'user_gender' => 'required|string|max:255',
-            'user_dob' => 'required|date',
-        ];
-        if($isMember){
-            $rule['user_relationship'] = 'required|string|max:255';
-            $realtionship = $formDataArray['user_relationship'];
-            $member_id = $member_id;
-            $company_id = $formDataArray['company_id'];
-            $employee_id = $formDataArray['employee_id'];
-
-            $empResult = EmployeeDetail::with('user:id,gender')->where('employee_id', $employee_id)->first(['user_id']);
-            $empUserGender = $empResult->user->gender;
-            $isGenderValid = false;
-            if(strtolower($empUserGender) == 'male' && strtolower($realtionship) == 'husband'){
-                $isGenderValid = true;
-            }
-            if(strtolower($empUserGender) == 'female' && strtolower($realtionship) == 'wife'){
-                $isGenderValid = true;
-            }
-
-            $policyType = CompanyInsurancePlanDetail::where('company_id', $company_id)->value('policy_type');
-            $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
-            if(!in_array($realtionship, $allowRelationshipWithEmployee) || $isGenderValid){
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Invalid relationship',
-                    'error' => [
-                        'user_relationship' => 'Invalid relationship',
-                    ]
-                ]);
-            }
-    
-            $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', '!=', $member_id)->where('relationship', $realtionship)->count();
-            if(($employeeMemberDetail > 0 && $realtionship != 'child') || ($employeeMemberDetail > 1 && $realtionship == 'child')){
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Employee already has this relationship',
-                    'error' => [
-                        'user_relationship' => 'Employee already has this relationship',
-                    ]
-                ]);
-            }
-
-            $raiseRequestCount = RaiseRequest::where('employee_id', $employee_id)
-            ->where('user_type', 'member')
-            ->where('status', '!=', 'closed')
-            ->whereJsonContains('new_data', ['user_relationship' => $realtionship])
-            ->count();
-            $totalMember = $employeeMemberDetail + $raiseRequestCount;
-            if(($totalMember > 0 && $realtionship != 'child') || ($totalMember > 1 && $realtionship == 'child')){
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Employee already has the maximum number of relationships',
-                    'error' => [
-                        'user_relationship' => 'Employee already has the maximum number of relationships',
-                    ]
-                ]);
-            }
-        }else{
-            $managerRequestController = new ManagerRequestController();
-            $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], false);
-            if($employeeDetail){
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You have already raised a pending request',
-                ]);
-            }
-        }
-        $validateArr = Validator::make($formDataArray, $rule)->validated();
-      
-
-        $managerRequestController = new ManagerRequestController();
-        if($isMember){
-            $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], true, $member_id);
-             if($employeeDetail){
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You have already raised a pending request',
-                ]);
-             }
-             $existingRelationship = EmployeeMemberDetail::where('employee_id', $employee_id)->where('id', $member_id)->first(['relationship','email','phone']);
-             if($existingRelationship){
-                $validateArr['user_email'] = $existingRelationship->email;
-                $validateArr['user_phone'] = $existingRelationship->phone;
-             }
-             if($existingRelationship && $existingRelationship->relationship == $realtionship){
-                unset($validateArr['user_relationship']);
-             } 
-        }else{
-            $employeeDetail = $managerRequestController->checkPendingRequestStatus($formDataArray['employee_id'], false, null);
-            if($employeeDetail){
-                return response()->json([
-                    'success' => false,
-                    'message' => 'You have already raised a pending request',
-                ]);
-            }
-
-            $existingEmployeeDetail = EmployeeDetail::with('user:id,email,contact_no')->where('employee_id', $formDataArray['employee_id'])->first();
-            if($existingEmployeeDetail){
-                $validateArr['user_email'] = $existingEmployeeDetail->user->email;
-                $validateArr['user_phone'] = $existingEmployeeDetail->user->contact_no;
-            }
-        }
-        $raiseRequest = new RaiseRequest();
-        $raiseRequest->company_id = $formDataArray['company_id'];  //company_id
-        $raiseRequest->employee_id = $formDataArray['employee_id'];  //employee_id
-        $raiseRequest->user_id = $formDataArray['user_id'];  //user_id
-        $raiseRequest->existing_data = json_encode($existingSystemData);
-        $raiseRequest->new_data = json_encode($validateArr);
-        $raiseRequest->request_type = 'update';
-        $raiseRequest->user_type = ($isMember) ? 'member' : 'self';
-        $raiseRequest->member_id = $member_id;
-        $raiseRequest->status = 'pending';
-        $raiseRequest->created_by = Auth::user()->id;
-        $raiseRequest->save();
-        return response()->json([
-            'success' => true,
-            'message' => 'Request to update details raised successfully',
-        ]);
     }
 
     public function requestToAddMemberDetails(Request $request){

@@ -712,3 +712,11 @@ table.dataTable tbody td {
     color: #6b7280;
     margin-bottom: 20px;
 }
+
+.disabled-item {
+    color: #999 !important;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: default;
+    pointer-events: none;
+}

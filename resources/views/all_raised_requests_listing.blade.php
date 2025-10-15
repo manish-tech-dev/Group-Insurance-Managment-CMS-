@@ -22,7 +22,7 @@
     </thead>
 </table>
  <!--   Edit Raised Requests Modal -->
- <div class="modal fade" id="editRaisedRequestsModal" tabindex="-1" data-backdrop="static">
+ <div class="modal custom-modal fade" id="editRaisedRequestsModal" tabindex="-1" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-lg modal-container" id="editRaisedRequestsModalContent">
     </div>
 </div>
@@ -119,15 +119,30 @@
         }
     }
 
-    function editRaisedRequestsData(requestId){
+    function editRaisedRequestsData(obj){
+        var requestId = $(obj).attr('value');
+        var requestType = $(obj).attr('data-request-type');
+        let url = '';
+        if(requestType=='leave'){
+            url = "{{ route('employee.leave.modal') }}";
+            data = {
+                id: requestId,
+                isUpdateRaiseRequest: true
+            }
+        }else{
+            url = "{{ route('edit.raised.request.modal') }}";
+            data = {
+                id: requestId,
+            }
+        }
         if(!requestId){
             toastr.error('Request ID is required', 'Error');
             return;
         }
         $.ajax({
-            url: "{{ route('edit.raised.request.modal') }}",
+            url: url,
             type: "POST",
-            data: { id: requestId },
+            data: data,
             headers: {
                 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
             },

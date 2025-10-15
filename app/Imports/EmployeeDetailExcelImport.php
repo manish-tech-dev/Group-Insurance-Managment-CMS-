@@ -222,6 +222,9 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                     $this->errors[$index] = 'Employee Relationship: ' . $rowData['relationship'] . ' is not valid for Employee ID: ' . $rowData['employeeid'];
                 }
             }else{
+                if(!$isRequestExists || ($requestResult && $requestResult->request_type == 'add')){
+                    $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' already exists';
+                }
                 $CustomRules['email'] = 'nullable|email';
                 $CustomRules['phone'] = 'nullable|regex:/^[0-9\-\(\)\s]+$/';
             }

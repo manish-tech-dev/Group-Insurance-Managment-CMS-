@@ -187,7 +187,7 @@
     }
     $companyName = $raisedRequest->companyDetail?->company_name ?? 'N/A';
     $companyId = $raisedRequest->companyDetail?->id ?? null;
-    $isMember = $raisedRequest->user_type
+    $isMember = $raisedRequest->user_type == 'member' ? true : false;
 ?>
 <div class="modal-content" style="border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
     <div class="modal-header text-white custom_color">
@@ -197,7 +197,7 @@
             </svg>
                 Edit Raised Request
         </h5>
-        <button type="button" class="close text-white close-btn" onclick="closeEditRaisedRequestsModal()">
+        <button type="button" class="close text-white close-btn" onclick="closeCustomModal()">
             <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
             </svg>
@@ -221,10 +221,10 @@
         <!-- Email Input Section -->
         <form class="form-item-container" id="updateEmployeeDetailsForm">
             <input type="hidden" id="isMember" name="isMember" value="{{ $isMember }}">
-            {{-- <input type="hidden" id="employee_id" name="employee_id" value="{{ $employeeDetail->employee_id }}"> --}}
-            {{-- <input type="hidden" id="company_id" name="company_id" value="{{ $companyId }}">
-            <input type="hidden" id="user_id" name="user_id" value="{{ $employeeDetail->id }}">
-            <input type="hidden" id="member_id" name="member_id" value="{{ $employeeDetail->id }}"> --}}
+            <input type="hidden" id="isFormRequest" name="isFormRequest" value="true">
+            <input type="hidden" id="raiseRequestid" name="raiseRequestid" value="{{ $raisedRequest->id }}">
+            <input type="hidden" id="company_id" name="company_id" value="{{ $raisedRequest->company_id }}">
+            <input type="hidden" id="employee_id" name="employee_id" value="{{ $raisedRequest->employee_id }}">
             <div class="form-group update-employee-details-form">
                 <div class="row">
                     <div class="col-md-6">
@@ -241,7 +241,7 @@
                             Gender
                         </label>
                         <select class="form-control form-input-field" id="user_gender" name="user_gender" required>
-                            <option value="">Select gender</option>
+                            <option value="" disabled>Select gender</option>
                             <option value="male" {{ strtolower($employeeDetail['user_gender']) == 'male' ? 'selected' : '' }}>Male</option>
                             <option value="female" {{ strtolower($employeeDetail['user_gender']) == 'female' ? 'selected' : '' }}>Female</option>
                             <option value="other" {{ strtolower($employeeDetail['user_gender']) == 'other' ? 'selected' : '' }}>Other</option>
@@ -267,7 +267,7 @@
                             Relationship
                         </label>
                         <select class="form-control form-input-field" id="user_relationship" name="user_relationship" required>
-                            <option value="">Select Relationship</option>
+                            <option value="" disabled>Select Relationship</option>
                             <option {{strtolower($showRelationship)=='husband' ? 'selected' : ''}} value="husband">Husband</option>
                             <option {{strtolower($showRelationship)=='wife' ? 'selected' : ''}} value="wife">Wife</option>
                             <option {{strtolower($showRelationship)=='child' ? 'selected' : ''}} value="child">Child</option>
@@ -287,13 +287,13 @@
 
         <!-- Action Buttons -->
         <div class="d-flex justify-content-end gap-3 mt-4 form-modal-actions">
-            <button type="button" class="btn btn-secondary" onclick="closeEditRaisedRequestsModal()">
+            <button type="button" class="btn btn-secondary" onclick="closeCustomModal()">
                 <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
                 </svg>
                 Cancel
             </button>
-            <button type="button" class="btn btn-primary" onclick="updateRaisedRequest()">
+            <button type="button" class="btn btn-primary" onclick="updateUserRequestDetails(this)">
                 <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
                 </svg>
@@ -302,114 +302,3 @@
         </div>
     </div>
 </div>
-
-<script>
-    function closeEditRaisedRequestsModal() {
-        $('#editRaisedRequestsModal').modal('hide');
-    }
-
-    // function updateRaisedRequest() {
-    //     if(validateForm()){
-    //         let assignBtn = document.querySelector('button[onclick="updateEmployeeDetails()"]');
-    //         let originalText = assignBtn.innerHTML;
-
-    //         let formDate = $('#updateEmployeeDetailsForm').serialize();
-    //         let existingSystemData = @json($raisedRequest->existing_data ?? []);
-            
-    //         $.ajax({
-    //             url: '{{ route('employee.update.details') }}',
-    //             type: 'POST',
-    //             headers: {  
-    //                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
-    //             },
-    //             data: {
-    //                 formDate: formDate,
-    //                 existingSystemData: existingSystemData,
-    //             },
-    //             success: function(response) {
-    //                 if(response.success){
-    //                     toastr.success(response.message, 'Success', {
-    //                         timeOut: 2000, // toast display time
-    //                         onHidden: function() {
-    //                             window.location.href = '{{ route("dashboard") }}';
-    //                         }
-    //                     });
-    //                 }else{
-    //                     if(response.error){
-    //                         for (let key in response.error) {
-    //                             if (response.error.hasOwnProperty(key)) {
-    //                                 console.log("Key:", key, "Value:", response.error[key]);
-    //                                 showError(document.getElementById(key), key + '_error', response.error[key]);
-    //                             }
-    //                         }
-    //                     }
-    //                     toastr.error(response.message, 'Error');
-    //                 }
-    //             },
-    //             error: function(xhr, status, error) {
-    //                 Object.values(xhr.responseJSON.errors).forEach(error => {
-    //                     toastr.error(error, 'Error');
-    //                 });
-    //                 let key = Object.keys(xhr.responseJSON.errors) ;
-    //                 key.forEach(key => {
-    //                     let element = document.getElementById(key);
-    //                     showError(element, key + '_error', xhr.responseJSON.errors[key]);
-    //                 });
-    //             },beforeSend: function() {
-    //                 assignBtn.innerHTML = `<svg class="icon" fill="currentColor" viewBox="0 0 20 20" style="animation: spin 1s linear infinite;">
-    //                     <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.61A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/>
-    //                 </svg>Updating...`;
-    //                 assignBtn.disabled = true;
-    //             },
-    //             complete: function() {
-    //                 assignBtn.innerHTML = originalText;
-    //                 assignBtn.disabled = false;
-    //             }
-    //         })
-    //     }
-    // }
-    
-    function validateForm(){
-        clearAllErrors();
-        let isValid = true;
-        let user_name = document.getElementById('user_name');
-        let user_gender = document.getElementById('user_gender');
-        let user_dob = document.getElementById('user_dob');
-        let user_relationship = document.getElementById('user_relationship');
-        let isMember = document.getElementById('isMember').value;
-        if(user_name.value == '' || user_name.value == null){
-            showError(user_name, 'user_name_error');
-            isValid = false;
-        }
-        if(user_gender.value == '' || user_gender.value == null){
-            showError(user_gender, 'user_gender_error');
-            isValid = false;
-        }
-        if(user_dob.value == '' || user_dob.value == null){
-            showError(user_dob, 'user_dob_error');
-            isValid = false;
-        }
-        if(isMember){
-            if(user_relationship.value == '' || user_relationship.value == null){
-                showError(user_relationship, 'user_relationship_error');
-                isValid = false;
-            }
-        }
-        return isValid;
-    }
-
-    $(document).ready(function() {
-        // Add spin animation for loading state
-        var style = document.createElement('style');
-        style.textContent = `
-            @keyframes spin {
-                from { transform: rotate(0deg); }
-                to { transform: rotate(360deg); }
-            }`;
-        document.head.appendChild(style);
-
-        $(".form-input-field").on('change', function() {
-            clearError(this);
-        });
-    });
-</script>

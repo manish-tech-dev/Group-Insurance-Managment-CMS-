@@ -174,6 +174,8 @@
     $memberId = $memberId ? base64_encode($memberId) : null;
     $companyName = $companyName ?? 'N/A';
     $isMember = $isMember ?? false;
+    $leaveEmployeeDate = $leaveEmployeeDate ?? null;
+    $requestId = $requestId ? base64_encode($requestId) : null;
 ?>
 <div class="modal-content custom_modal_content" style="border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);">
     <div class="modal-header text-white custom_color">
@@ -187,7 +189,7 @@
                 Leave Employee
             @endif
         </h5>
-        <button type="button" class="close text-white close-btn" onclick="closeLeaveEmployeeModal()">
+        <button type="button" class="close text-white close-btn" onclick="closeCustomModal()">
             <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
             </svg>
@@ -217,7 +219,7 @@
                 </svg>
                 Leave Employee Date
             </label>
-            <input type="date" class="form-control" id="leave_employee_date" min="{{ date('Y-m-d')}}" name="leave_employee_date" placeholder="Enter leave employee date" required>
+            <input type="date" class="form-control" value="{{ $leaveEmployeeDate ?? '' }}" id="leave_employee_date" min="{{ date('Y-m-d')}}" name="leave_employee_date" placeholder="Enter leave employee date" required>
             <div class="invalid-feedback" id="leave_employee_date_error">
                 Please enter a valid leave employee date.
             </div>
@@ -225,7 +227,7 @@
 
         <!-- Action Buttons -->
         <div class="d-flex justify-content-end gap-3 mt-4 custom-modal-actions">
-            <button type="button" class="btn btn-secondary" onclick="closeLeaveEmployeeModal()">
+            <button type="button" class="btn btn-secondary" onclick="closeCustomModal()">
                 <svg class="icon" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
                 </svg>
@@ -242,9 +244,6 @@
 </div>
 
 <script>
-    function closeLeaveEmployeeModal() {
-        $('#leaveEmployeeModal').modal('hide');
-    }
 
     function leaveEmployee(companyId, employeeId, isMember, memberId=null) {
         let leaveEmployeeDate = document.getElementById('leave_employee_date').value;
@@ -269,11 +268,12 @@
                 leaveEmployeeDate: leaveEmployeeDate,
                 employeeId: employeeId,
                 isMember: isMember,
-                memberId: memberId
+                memberId: memberId,
+                requestId: '{{ $requestId }}'
             },
             success: function(response) {
                 if(response.success){
-                    closeLeaveEmployeeModal();
+                    closeCustomModal();
                     toastr.success(response.message, 'Success', {
                         timeOut: 2000,
                         onHidden: function() {

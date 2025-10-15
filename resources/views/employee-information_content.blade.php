@@ -455,13 +455,13 @@
 </div>
 
 <!--  Employee Change Details Modal -->
-<div class="modal fade" id="employeeChangeDetailsModal" tabindex="-1" data-backdrop="static">
+<div class="modal custom-modal fade" id="employeeChangeDetailsModal" tabindex="-1" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-container" id="employeeChangeDetailsModalContent" style="min-width: 680px !important;">
     </div>
 </div>
 
 <!--  Leave Employee Modal -->
-<div class="modal fade" id="leaveEmployeeModal" tabindex="-1" data-backdrop="static">
+<div class="modal custom-modal fade" id="leaveEmployeeModal" tabindex="-1" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-container" id="leaveEmployeeModalContent" style="min-width: 680px !important;">
     </div>
 </div>

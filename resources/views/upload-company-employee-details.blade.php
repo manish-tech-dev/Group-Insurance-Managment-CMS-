@@ -560,6 +560,7 @@
                                 let html = `<span style="font-size: 12px;">Error in Employee Details Excel file : <a href="${downloadUrl}" download style="color: #007bff; font-size: 12px;">Download</a></span>`;
                                 document.getElementById('downloadErrorEmployeeDetails').innerHTML = html;
                             }
+                            csvUploadForm.reset();
                             uploadBtn.disabled = true;
                         }
                     },
