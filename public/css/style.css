@@ -675,20 +675,6 @@ table.dataTable tbody td {
     display: block;
 }
 
-/* @keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-} */
-
-
-
-
 /* Tab Content Styling */
 .tab-panel {
     background: white;
@@ -720,3 +706,340 @@ table.dataTable tbody td {
     cursor: default;
     pointer-events: none;
 }
+
+/* leave request or raise request preview css start */
+ /* Enhanced Modal Styling */
+ .custom-modal-body {
+    padding: 24px !important;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.custom-modal-item {
+    padding: 12px 16px !important;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.custom-modal-actions button {
+    padding: 12px 24px !important;
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.custom-modal-actions button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.custom_modal_content .custom_color {
+    background: linear-gradient(135deg, #6a5acd 0%, #5a4fcf 100%);
+    border: none;
+}
+
+.custom_modal_content .modal-header.custom_color {
+    padding: 20px 24px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.custom_modal_content .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.custom_modal_content .close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.custom_modal_content .close-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+/* Enhanced Form Styling */
+.custom_modal_content .form-group {
+    margin-bottom: 20px;
+}
+
+.custom_modal_content .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.custom_modal_content .form-control {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    background-color: #ffffff;
+}
+
+.custom_modal_content .form-control:focus {
+    border-color: #6a5acd;
+    box-shadow: 0 0 0 3px rgba(106, 90, 205, 0.1);
+    outline: none;
+}
+
+.custom_modal_content .form-control.is-invalid {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+/* Company Display Card */
+.custom_modal_content .company-display-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.custom_modal_content .company-display-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #6a5acd, #5a4fcf);
+}
+
+.custom_modal_content .company-display-card .company-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    margin: 0;
+}
+
+.custom_modal_content .company-display-card .company-label {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+/* Enhanced Button Styling */
+.custom_modal_content .btn-primary {
+    background: linear-gradient(135deg, #6a5acd 0%, #5a4fcf 100%);
+    border: none;
+    color: white;
+}
+
+.custom_modal_content .btn-primary:hover {
+    background: linear-gradient(135deg, #5a4fcf 0%, #4c46d8 100%);
+    transform: translateY(-1px);
+}
+
+.custom_modal_content .btn-secondary {
+    background: #f3f4f6;
+    border: 2px solid #e5e7eb;
+    color: #6b7280;
+}
+
+.custom_modal_content .btn-secondary:hover {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+    color: #374151;
+}
+
+/* Icon Styling */
+.custom_modal_content .icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+}
+
+/* Data Comparison Styling */
+.custom_modal_content .data-comparison-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.custom_modal_content .data-comparison-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.custom_modal_content .existing-data {
+    border-left: 4px solid #10b981;
+}
+
+.custom_modal_content .existing-data::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #10b981, #059669);
+}
+
+.custom_modal_content .updated-data {
+    border-left: 4px solid #3b82f6;
+}
+
+.custom_modal_content .updated-data::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+}
+
+.custom_modal_content .comparison-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.custom_modal_content .comparison-header .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.custom_modal_content .existing-data .comparison-header {
+    color: #059669;
+}
+
+.custom_modal_content .updated-data .comparison-header {
+    color: #2563eb;
+}
+
+.custom_modal_content .data-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.custom_modal_content .data-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.custom_modal_content .data-item:hover {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: #d1d5db;
+    transform: translateX(2px);
+}
+
+.custom_modal_content .data-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+    min-width: 120px;
+}
+
+.custom_modal_content .data-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+    text-align: right;
+    flex: 1;
+}
+
+.custom_modal_content .existing-data .data-value {
+    color: #059669;
+}
+
+.custom_modal_content .updated-data .data-value {
+    color: #2563eb;
+}
+
+/* Data change highlighting */
+.custom_modal_content .data-changed {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+    border-color: #f59e0b !important;
+    color: #92400e !important;
+    font-weight: 600 !important;
+    position: relative;
+}
+
+.custom_modal_content .data-changed::after {
+    content: '↗';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #f59e0b;
+    font-weight: bold;
+}
+
+.custom_modal_content .data-unchanged {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%) !important;
+    border-color: #10b981 !important;
+    color: #047857 !important;
+    position: relative;
+}
+
+.custom_modal_content .data-unchanged::after {
+    content: '✓';
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #10b981;
+    font-weight: bold;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .custom_modal_content .data-comparison-card {
+        margin-bottom: 16px;
+    }
+    
+    .custom_modal_content .data-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+    
+    .custom_modal_content .data-value {
+        text-align: left;
+    }
+}
+/* Preview Raised Request Modal css end */
