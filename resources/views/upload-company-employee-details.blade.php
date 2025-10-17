@@ -349,7 +349,7 @@
                 </div>
             </div>
             <section class="header-operation container-fluid animated fadeIn d-flex mb-2 align-items-baseline d-print-none" bp-section="page-header">
-                <h2 class="main-title">{{ ucwords($companyDetails->company_name) ?? '' }}</h2>
+                <h2 class="main-title">{{ ucwords($companyDetails?->company_name) ?? '' }}</h2>
                 <p class="subtitle">Preview employee details.</p>
                 @cannot('isEmployee')
                 <p class="mb-0 ms-2 ml-2" bp-section="page-subheading-back-button">

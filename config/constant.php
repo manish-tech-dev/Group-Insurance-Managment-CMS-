@@ -53,6 +53,13 @@ return [
         'mother' => 'Mother',
         'father-in-law' => 'Father in Law',
         'mother-in-law' => 'Mother in Law'
+    ],
+
+    //SMS Config
+    'sms_api_credentials' => [
+        'api_url' => 'https://smstrans.glotechservices.in/GatewayAPI/rest?',
+        'username' => 'heute',
+        'password' => 'AAAbc123@',
+        'message' => '{{otp}} is OTP password from HEUTE AND MORGEN.'
     ]
 ];
-?>

@@ -8,6 +8,9 @@ use App\Models\CompanyDetail;
 use App\Http\Controllers\EmployeeDetailController;
 use App\Http\Controllers\CompanyController;
 use App\Models\EmployeeDetail;
+use App\Models\RaiseRequest;
+use App\Models\User;
+use Illuminate\Support\Facades\Session;
 class MainController extends Controller
 {
 
@@ -28,7 +31,8 @@ class MainController extends Controller
             ->withCount('employeeDetail')
             ->where('user_id', Auth::user()->id)->first(); 
             $companyId = $companyDetails->id;
-            return view('organization.dashboard', compact('companyDetails', 'companyId'));
+            $approvedRequestsCount = RaiseRequest::where('company_id', $companyId)->where('status', 'approved')->count();
+            return view('organization.dashboard', compact('companyDetails', 'companyId', 'approvedRequestsCount'));
         }
         if($role == 'employee'){
             $employeeDetail = new EmployeeDetailController();
@@ -41,9 +45,63 @@ class MainController extends Controller
             if(!$companyId){
                 abort(404, 'Company not found');
             }
-            $companyDetails = CompanyDetail::with('user') ->with('insurancePlan')->with('industryType')->where('id', $companyId)->first(); 
-            return view('organization.dashboard', compact('companyDetails', 'companyId'));
+            $companyDetails = CompanyDetail::with('user')
+            ->with('insurancePlan')
+            ->with('industryType')
+            ->where('id', $companyId)
+            ->first(); 
+            $approvedRequestsCount = RaiseRequest::where('company_id', $companyId)->where('status', 'approved')->count();
+            return view('organization.dashboard', compact('companyDetails', 'companyId', 'approvedRequestsCount'));
         }
         return abort(403, 'Unauthorized');
+    }
+
+    public function generateOtp(Request $request)
+    {
+        $request->validate([
+            'inputLogin'    => 'required|string',
+        ]);
+        $mobileNumber = $request->inputLogin;
+        $user = User::Where('contact_no', $request->inputLogin)->first();
+        if(!$user){
+            return response()->json(['message' => 'User not found'], 404);
+        }
+        $username   = config('constant.sms_api_credentials.username');
+        $password   = config('constant.sms_api_credentials.password');
+        $url        = config('constant.sms_api_credentials.api_url');
+        $message    = config('constant.sms_api_credentials.message');
+
+        $length = 4;    
+        $otp = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),1,2).substr(str_shuffle('0123456789'),1,$length);
+        $numbers = "91" . ltrim($mobileNumber, '0'); // remove leading zero if any
+        $message = str_replace('{{otp}}', $otp, $message);
+		if(getenv('APP_ENV') == 'production') {
+            dd("comming");
+            $data = "method=SendMessage&send_to=".$numbers."&msg=".$message."&msg_type=TEXT&loginid=".$username."&auth_scheme=plain&password=".$password."&v=1.1&format=text";
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $result = curl_exec($ch); // This is the result from the API
+            curl_close($ch);
+            if($result === false){
+                $status = 0;
+                $message = 'SMS sending failed: ' . curl_error($ch);
+            }else{
+                $status = 1;
+                $message = 'Message Sent';
+            }
+        }
+        Session::put('user-mobile', $user->contact_no);
+		Session::put('user-otp', $otp);
+        Session::put('user-otp-expiry', now()->addMinutes(1));
+
+
+        return response()->json([
+            'status' => $status ?? 0,
+            'message' => $message,
+            'otp' => $otp
+        ], 200);
+
     }
 }

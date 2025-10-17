@@ -115,6 +115,10 @@ class CompanyController extends Controller
         try{
             return DB::transaction(function () use ($validated, $userId, $requestId) {
                 $user = User::find($userId) ?? new User();
+                $isEmailChanged = false;
+                if ($user->exists && $user->email !== $validated['company_email']) {
+                    $isEmailChanged = true;
+                }
                 $user->name = 'organization user';
                 $user->email = $validated['company_email'];
                 $user->contact_no = $validated['company_phone'];
@@ -135,13 +139,16 @@ class CompanyController extends Controller
                 $companyDetails->state = strtolower($validated['state']);
                 $companyDetails->company_phone = $validated['company_phone'];
                 $companyDetails->user_id = $companyDetails->user_id ?? $user->id;
+                $emailValue = [
+                    'userName' => $user->name,
+                    'email' => $user->email,
+                    'password' => $tempPassword,
+                    'CompanyName' => $validated['company_name']
+                ];
                 if(!$userId){
-                    $emailValue = [
-                        'userName' => $user->name,
-                        'email' => $user->email,
-                        'password' => $tempPassword,
-                        'CompanyName' => $validated['company_name']
-                    ];
+                }
+
+                if(!$userId || $isEmailChanged){
                     Mail::to($validated['company_email'])->send(new EmailToOrganizationUser($emailValue));
                 }
                 $companyDetails->save();

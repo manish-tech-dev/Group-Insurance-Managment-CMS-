@@ -272,6 +272,7 @@
     <?php 
         $companyId = $companyDetails->id ?? null;
         $companyBase64Id = base64_encode($companyDetails->id) ?? null;
+        $approvedRequestsCount = $approvedRequestsCount ?? 0;
     ?>
     <div class="main-dashboard">
         <div class="sm:px-4 lg:px-4" style="padding: 1rem 3.0rem;">
@@ -440,10 +441,12 @@
                                         </svg>
                                         Approved Requests
                                     </span>
-                                    <a class="action-link add-employee-link" href="javascript:void(0)" onclick="exportApprovedRequests('{{$companyBase64Id}}')">
-                                        <i class="bi bi-file-earmark-spreadsheet"></i>
-                                        Export Requests
-                                    </a>
+                                    @if($approvedRequestsCount > 0)
+                                        <a class="action-link add-employee-link" href="javascript:void(0)" onclick="exportApprovedRequests('{{$companyBase64Id}}')">
+                                            <i class="bi bi-file-earmark-spreadsheet"></i>
+                                            Export Requests
+                                        </a>
+                                    @endif
                                 </div>
                                 <div class="tab-panel-subtitle">
                                     Manage and view all approved requests for this company

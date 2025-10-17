@@ -3,6 +3,12 @@
     $employeeDetail = $employeeDetail ?? null;
     $companyBase64Id = base64_encode($employeeDetail->company_id ?? null);
     $employeeBase64Id = base64_encode($employeeDetail->employee_id ?? null);
+    $addUserRequestCount = $employeeDetail->addUserRequestCount ?? 0;
+    $policyType = $employeeDetail->company?->insurancePlan?->policy_type ?? null;
+    $enrolledMembersCount = $employeeDetail->employeeMemberDetails->count() ?? 0;
+    $totalMembers = $addUserRequestCount + $enrolledMembersCount;
+    $totalValidMembers = config('constant.allow_max_employee_members')[$policyType] - 1 ?? 0;
+    $isMaxMembersReached = $totalMembers >= $totalValidMembers ? true : false;
 ?>
 <div class="page-header">
     <div class="header-content">
@@ -158,7 +164,9 @@
                                     <div class="preview-card-content d-flex justify-content-between align-items-center">
                                         <h3 class="preview-title">Employee Member's Details</h3>
                                         @cannot('isBroker')
-                                        <a href="javascript:void(0)" class="action-link action-link-item font16" onclick="openEmployeeMemberAddDetailsModal('add', '{{ $employeeDetailId }}',false)"> <i class="bi bi-plus-circle"></i> Add Member</a>
+                                        @if(!$isMaxMembersReached)
+                                            <a href="javascript:void(0)" class="action-link action-link-item font16" onclick="openEmployeeMemberAddDetailsModal('add', '{{ $employeeDetailId }}',false)"> <i class="bi bi-plus-circle"></i> Add Member</a>
+                                        @endif
                                         @endcannot
                                     </div>
                                     <table class="employee-member-table">
