@@ -45,6 +45,7 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employ
     Route::post('/employee/leave', [ManagerRequestController::class, 'leaveEmployee'])->name('employee.leave');
     Route::post('/employee/leave/modal', [ManagerRequestController::class, 'leaveEmployeeModal'])->name('employee.leave.modal');
     Route::post('/edit-raised-request-modal', [ManagerRequestController::class, 'editRaisedRequestModal'])->name('edit.raised.request.modal');
+    Route::post('/view-raised-requests-data', [ManagerRequestController::class, 'viewRaisedRequestsData'])->name('view.raised.requests.data');
 });
 
 

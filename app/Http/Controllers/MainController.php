@@ -75,8 +75,8 @@ class MainController extends Controller
         $otp = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'),1,2).substr(str_shuffle('0123456789'),1,$length);
         $numbers = "91" . ltrim($mobileNumber, '0'); // remove leading zero if any
         $message = str_replace('{{otp}}', $otp, $message);
-		if(getenv('APP_ENV') == 'production') {
-            dd("comming");
+        $appType = getenv('APP_ENV');
+		if($appType == 'production') {
             $data = "method=SendMessage&send_to=".$numbers."&msg=".$message."&msg_type=TEXT&loginid=".$username."&auth_scheme=plain&password=".$password."&v=1.1&format=text";
             $ch = curl_init($url);
             curl_setopt($ch, CURLOPT_POST, true);
@@ -86,21 +86,24 @@ class MainController extends Controller
             curl_close($ch);
             if($result === false){
                 $status = 0;
-                $message = 'SMS sending failed: ' . curl_error($ch);
+                $altMessage = 'SMS sending failed: ' . curl_error($ch);
             }else{
                 $status = 1;
-                $message = 'Message Sent';
+                $altMessage = 'Message Sent';
             }
+        }else{
+            $status = 1;
+            $altMessage = 'Message Sent';
         }
         Session::put('user-mobile', $user->contact_no);
 		Session::put('user-otp', $otp);
-        Session::put('user-otp-expiry', now()->addMinutes(1));
-
+        Session::put('user-otp-expiry', now()->addMinutes(5));
 
         return response()->json([
             'status' => $status ?? 0,
-            'message' => $message,
-            'otp' => $otp
+            'message' => $altMessage,
+            'otp' => $otp,
+            'appType' => $appType
         ], 200);
 
     }

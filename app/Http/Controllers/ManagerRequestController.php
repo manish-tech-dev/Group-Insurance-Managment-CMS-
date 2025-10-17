@@ -75,13 +75,21 @@ class ManagerRequestController extends Controller
                 if ($status == 'approved' || $status == 'closed') {
                     $isDisable = 'disabled-item';
                 }
-                $html .= '<a href="javascript:void(0)" data-request-type="' . $request->request_type . '" class="action-link view ' . $isDisable . '" onclick="editRaisedRequestsData(this)" value="' . $requestId . '">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;">
-                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                        </svg>
-                        Edit
-                    </a>';
+                $html .= '<a href="javascript:void(0)" class="action-link view" onclick="viewRaisedRequestsData(\'' . $requestId . '\')" value="' . $requestId . '">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            Preview
+                        </a>
+                        <a href="javascript:void(0)" data-request-type="' . $request->request_type . '" class="action-link view ' . $isDisable . '" onclick="editRaisedRequestsData(this)" value="' . $requestId . '">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            Edit
+                        </a>';
+
                 if ($status == 'pending' && (Gate::allows('hr') || Gate::allows('isOrganization'))) {
                     $html .= '<a href="javascript:void(0)" onclick="approvedRaisedRequestsData(\'' . $requestId . '\')" class="action-link approve" value="' . $requestId . '">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -201,7 +209,6 @@ class ManagerRequestController extends Controller
             $memberRelationship = 'self';
         }
         $jsonData = [
-            'leave_employee_date' => $leaveEmployeeDate,
             'user_name' => $empUser->user->name,
             'user_email' => $empUser->user->email,
             'user_phone' => $empUser->user->contact_no,
@@ -210,13 +217,18 @@ class ManagerRequestController extends Controller
             'user_relationship' => $memberRelationship,
             'type' => $userType,
         ];
+
+        $existingData = $new_data = $jsonData;
+        $existingData['leave_employee_date'] = null;
+        $new_data['leave_employee_date'] = $leaveEmployeeDate;
         $request = RaiseRequest::updateOrCreate([
             'id' => $requestId ? $requestId : null,
         ], [
             'company_id' => $companyId,
             'employee_id' => $employeeId,
             'user_id' => $userType == 'self' ? $empUser->user->id : null,
-            'new_data' => json_encode($jsonData),
+            'existing_data' => json_encode($existingData),
+            'new_data' => json_encode($new_data),
             'request_type' => 'leave',
             'status' => 'pending',
             'user_type' => $userType,
@@ -689,5 +701,15 @@ class ManagerRequestController extends Controller
             'success' => true,
             'message' => 'Request to add member details raised successfully',
         ]);
+    }
+
+    public function viewRaisedRequestsData(Request $request)
+    {
+        $requestId = base64_decode($request->id, true);
+        $raisedRequest = RaiseRequest::with('companyDetail:id,company_name')->find($requestId);
+        if (!$raisedRequest) {
+            return response()->json(['status' => false, 'message' => 'Request not found'], 404);
+        }
+        return view('modal.preview-raised-request-modal', compact('raisedRequest'));
     }
 }

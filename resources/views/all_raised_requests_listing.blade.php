@@ -27,6 +27,12 @@
     </div>
 </div>
 
+<!--   View Raised Requests Modal -->
+ <div class="modal custom-modal fade" id="viewRaisedRequestsModal" tabindex="-1" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-container" id="viewRaisedRequestsModalContent">
+    </div>
+</div>
+
 <script>
     $(document).ready(function() {
         var debounceTimeout;
@@ -163,6 +169,40 @@
             error: function(xhr, status, error) {
                 toastr.error(xhr.responseJSON.error, 'Error');
             }
+        });
+    }
+
+    function viewRaisedRequestsData(requestId)
+    {
+        if(!requestId){
+            alert('Request ID is required');
+            return;
+        }
+        $.ajax({
+            url: "{{ route('view.raised.requests.data') }}",
+            type: "POST",
+            data: { id: requestId },
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function(response) {
+                console.log(response);
+                if(response){
+                    $('#viewRaisedRequestsModalContent').html(response);
+                    $('#viewRaisedRequestsModal').modal('show');
+                }else{
+                    toastr.error(response.message, 'Error');
+                }
+            },
+            error: function(xhr, status, error) {
+                toastr.error(xhr.responseJSON.message ?? 'Something went wrong', 'Error');
+            },
+            beforeSend: function() {
+                $("#spinner-loader").show();
+            },
+            complete: function() {
+                $("#spinner-loader").hide();
+            },
         });
     }
 </script>

@@ -38,11 +38,57 @@
             <x-primary-button class="ms-3 login-button">
                 {{ __('Log in') }}
             </x-primary-button>
-            <a id="send-otp-button" href="javascript:void(0)" style="display: none; margin-left: 12px; padding: 8px 16px; background-color: #5f5d53; color: #fff; font-size: 14px; font-weight: 600; border-radius: 4px; text-decoration: none; border: none;">
-                {{ __('Send OTP') }}
+            <a id="send-otp-button" href="javascript:void(0)">
+                <span id="send-otp-text">{{ __('Send OTP') }}</span>
+                <span id="send-otp-loading" style="display: none;">
+                    <span></span>
+                    {{ __('Sending...') }}
+                </span>
             </a>
         </div>
     </form>
+
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #send-otp-button{
+            display: none; 
+            margin-left: 12px; 
+            padding: 8px 16px; 
+            background-color: #5f5d53; 
+            color: #fff; 
+            font-size: 14px; 
+            font-weight: 600; 
+            border-radius: 4px; 
+            text-decoration: none; 
+            border: none; 
+            position: relative; 
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        #send-otp-loading span{
+            display: inline-block; 
+            width: 12px; 
+            height: 12px; 
+            border: 2px solid #ffffff; 
+            border-radius: 50%; 
+            border-top-color: transparent; 
+            animation: spin 1s linear infinite; 
+            margin-right: 8px;
+        }
+
+        #send-otp-button.sending {
+            background-color: #4a4a4a !important;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        
+        #send-otp-button.sending:hover {
+            background-color: #4a4a4a !important;
+        }
+    </style>
 
     <script>
         $(document).ready(function() {
@@ -81,7 +127,15 @@
             });
             
             $('#send-otp-button').on('click', function() {
+                var $button = $(this);
                 var inputValue = $('.login-input-email-mobile-field').val().trim();
+                
+                // Show loading state
+                $button.addClass('sending');
+                $('#send-otp-text').hide();
+                $('#send-otp-loading').show();
+                $button.prop('disabled', true);
+                
                 $.ajax({
                     url: '{{ route('generate.otp') }}',
                     type: 'POST',
@@ -96,7 +150,14 @@
                         }
                     },
                     error: function(xhr, status, error) {
-                        alert(xhr.responseText);
+                        alert(xhr.responseJSON.message);
+                    },
+                    complete: function() {
+                        // Hide loading state
+                        $button.removeClass('sending');
+                        $('#send-otp-text').show();
+                        $('#send-otp-loading').hide();
+                        $button.prop('disabled', false);
                     }
                 });
             });
