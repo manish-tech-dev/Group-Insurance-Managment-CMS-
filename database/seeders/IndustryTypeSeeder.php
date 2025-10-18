@@ -22,8 +22,8 @@ class IndustryTypeSeeder extends Seeder
         ];
         foreach($industryTypes as $indusry){
             IndustryType::updateOrCreate(
-                ['industry_type' => $indusry['industry_type']],
-                ['industry_type' => $indusry['industry_type']]
+                ['industry_name' => $indusry['industry_type']],
+                ['industry_name' => $indusry['industry_type']]
             );
         }
     }
