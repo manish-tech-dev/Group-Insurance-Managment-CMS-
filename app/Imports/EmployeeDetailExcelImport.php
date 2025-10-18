@@ -268,6 +268,10 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                         $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] = 1;
                     }
                 }
+                $maxAgeDate = Carbon::now()->subYears(config('constant.children_age_limit'))->format('Y-m-d');
+                if($rowData['dob'] < $maxAgeDate){
+                    $this->errors[$index] = 'Child dob is greater than ' . config('constant.children_age_limit') . ' years old';
+                }
             }
             $checkRelationshipCount = ($rowData['relationship'] == 'child') ? 2 : 1;
             if(isset($selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']]) && $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] > $checkRelationshipCount){

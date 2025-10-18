@@ -230,7 +230,7 @@
                                     if(regex.test(field)){
                                         let parts = field.split(".");
                                         const element = document.getElementById(parts[2]+"_"+parts[1]);
-                                        const errorId = parts[2] + '_' + parts[1] + '_error';
+                                        const errorId = parts[2] + '_error_' + parts[1];
                                         showError(element, errorId, messages[0]);
                                     } else {
                                         const element = document.getElementById(field);

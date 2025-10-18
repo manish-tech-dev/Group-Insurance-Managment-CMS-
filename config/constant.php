@@ -61,5 +61,7 @@ return [
         'username' => 'heute',
         'password' => 'AAAbc123@',
         'message' => '{{otp}} is OTP password from HEUTE AND MORGEN.'
-    ]
+    ],
+
+    'children_age_limit' => 25, 
 ];

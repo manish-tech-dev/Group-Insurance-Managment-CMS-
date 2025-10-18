@@ -269,7 +269,40 @@ class ManagerRequestController extends Controller
             'members.*.member_relationship' => 'required | in:' . implode(',', $allowRelationshipWithEmployee),
             'members.*.member_gender' => 'required',
             'members.*.member_dob' => 'required|date',
+        ]);        
+
+        $validator->setAttributeNames([
+            'employee_name' => 'Employee Name',
+            'employee_email' => 'Employee Email',
+            'employee_phone' => 'Employee Phone',
+            'employee_gender' => 'Employee Gender',
+            'employee_id' => 'Employee ID',
+            'employee_dob' => 'Employee Date of Birth',
+            'members.*.member_name' => 'Member Name',
+            'members.*.member_email' => 'Member Email',
+            'members.*.member_phone' => 'Member Phone',
+            'members.*.member_relationship' => 'Member Relationship',
+            'members.*.member_gender' => 'Member Gender',
+            'members.*.member_dob' => 'Member Date of Birth',
         ]);
+
+        $maxChildAgeDate = Carbon::now()->subYears(config('constant.children_age_limit'))->format('Y-m-d');
+        $validator->after(function ($validator) use ($request, $maxChildAgeDate) {
+            if ($request->has('members')) {
+                foreach ($request->members as $index => $member) {
+                    if (isset($member['member_relationship']) && strtolower($member['member_relationship']) === 'child') {
+                        if (!empty($member['member_dob'])) {
+                            $dob = Carbon::parse($member['member_dob'])->format('Y-m-d');
+                            if ($dob < $maxChildAgeDate) {
+                                $validator->errors()->add(
+                                    "members.$index.member_dob", 'The child\'s age must not be greater than ' . config('constant.children_age_limit') . ' years.'
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        });
 
         if ($validator->fails()) {
             return response()->json([
@@ -398,6 +431,10 @@ class ManagerRequestController extends Controller
         if ($isMember) {
             $rule['user_relationship'] = 'required|string|max:255';
             $realtionship = $formDataArray['user_relationship'];
+            if(strtolower($realtionship) == 'child'){
+                $maxChildAgeDate = Carbon::now()->subYears(config('constant.children_age_limit'))->format('Y-m-d');
+                $rule['user_dob'] = 'required|date|after_or_equal:'.$maxChildAgeDate;
+            }
             $member_id = $member_id;
             $company_id = $formDataArray['company_id'];
             $employee_id = $formDataArray['employee_id'];
@@ -630,6 +667,10 @@ class ManagerRequestController extends Controller
             'member_dob' => 'required|date',
             'member_relationship' => 'required|string|max:255',
         ];
+        $maxChildAgeDate = Carbon::now()->subYears(config('constant.children_age_limit'))->format('Y-m-d');
+        if(strtolower($request->member_relationship) == 'child'){
+            $rule['member_dob'] = 'required|date|after_or_equal:'.$maxChildAgeDate;
+        }
 
         $validateArr = Validator::make($request->all(), $rule)->validated();
         $finalData = [

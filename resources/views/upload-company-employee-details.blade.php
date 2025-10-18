@@ -461,10 +461,10 @@
                                 </svg>
                                 Employee Management
                             </span>
-                            <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
+                            {{-- <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
                                 <i class="bi bi-plus-circle"></i>
                                 Add Employee
-                            </a>
+                            </a> --}}
                         </div>
                            <div class="tab-panel-subtitle">
                                Manage and view all employees associated with this company
