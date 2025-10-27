@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use App\Models\EmployeeDetail;
 use App\Models\EmployeeMemberDetail;
 use App\Models\RaiseRequest;
+use Illuminate\Validation\Rule;
 class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChunkReading, WithMultipleSheets
 {
     /**
@@ -64,7 +65,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
         $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$companyInsurancePlanDetail->policy_type] ?? [];
         $index = $columnCount = 0;
         $isRequestExists = false;
-        $employeeCount = $employeeEmail = $employeePhone = $employeeId = $selfEmployeeId = $selfEmployeeMembers = [];
+        $employeeCount = $employeeEmail = $employeePhone = $employeeId = $selfEmployeeId = $selfEmployeeMembers =  $uhidArray = [];
         $requestResult = null;
         foreach ($collection as $row) {
             $rowData = $row->toArray();
@@ -198,7 +199,6 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 'relationship' => 'required|string',
                 'policy_start_date' => 'required|date',
                 'policy_end_date' => 'nullable|date',
-                'uhid' => ['nullable', 'regex:/^[A-Za-z0-9]+$/'],
                 'sum_insured' => 'nullable|numeric',
             ];
             if($requestResult){
@@ -282,6 +282,30 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 }
             }
 
+            // UHID Validation to check duplicate UHID is exists or not in excel file
+            if($rowData['uhid']){
+                if(in_array(strtolower($rowData['uhid']), $uhidArray)){
+                    $this->errors[$index] = 'UHID: ' . $rowData['uhid'] . ' already exists';
+                }else{
+                    $uhidArray[] = strtolower($rowData['uhid']);
+                }
+            }
+
+            if(!$isRequestExists || ($requestResult && $requestResult->request_type == 'add')){
+                $CustomRules['uhid'] = ['nullable','regex:/^[A-Za-z0-9]+$/',
+                    Rule::unique('employee_details', 'uhid'),
+                    Rule::unique('employee_member_details', 'uhid'),
+                ];
+            }else{
+                $memberId = null;
+                if ($requestResult && $requestResult->user_type == 'member') {
+                    $memberId = $requestResult->member_id;
+                }
+                $CustomRules['uhid'] = ['nullable','regex:/^[A-Za-z0-9]+$/',
+                    Rule::unique('employee_details', 'uhid')->ignore($mainEmployeeId, 'employee_id'),
+                    Rule::unique('employee_member_details', 'uhid')->ignore($memberId, 'id'),
+                ];
+            }
             $customValidate = Validator::make($rowData, $CustomRules);
 
             if($customValidate->fails()){

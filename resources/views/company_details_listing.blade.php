@@ -1,6 +1,11 @@
 <?php 
     $companyId = $companyId ?? null;
 ?>
+<style>
+    #company-details-table_paginate .paginate_button{
+        padding: 0px !important;
+    }
+</style>
 <table class="employee-table" id="company-details-table">
     <thead>
         <tr>

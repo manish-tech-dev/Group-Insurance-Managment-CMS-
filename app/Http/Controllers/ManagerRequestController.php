@@ -202,22 +202,32 @@ class ManagerRequestController extends Controller
         $leaveEmployeeDate = $request->leaveEmployeeDate;
         $memberRelationship = null;
         if ($memberId) {
-            $memberRelationship = EmployeeMemberDetail::where('employee_id', $employeeId)
+                $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $employeeId)
                 ->where('id', $memberId)
-                ->value('relationship');
+                ->first(['relationship', 'email', 'phone', 'gender', 'dob', 'name']);
+                $userName = $employeeMemberDetail->name;
+                $userRelationship = $employeeMemberDetail->relationship;
+                $userEmail = $employeeMemberDetail->email;
+                $userPhone = $employeeMemberDetail->phone;
+                $userGender = $employeeMemberDetail->gender;
+                $userDob = $employeeMemberDetail->dob;
         } else if ($userType == 'self') {
-            $memberRelationship = 'self';
+            $userName = $empUser->user->name;
+            $userEmail = $empUser->user->email;
+            $userPhone = $empUser->user->contact_no;
+            $userGender = $empUser->user->gender;
+            $userDob = $empUser->user->dob;
+            $userRelationship = 'self';
         }
         $jsonData = [
-            'user_name' => $empUser->user->name,
-            'user_email' => $empUser->user->email,
-            'user_phone' => $empUser->user->contact_no,
-            'user_gender' => $empUser->user->gender,
-            'user_dob' => $empUser->user->dob,
-            'user_relationship' => $memberRelationship,
+            'user_name' => $userName,
+            'user_email' => $userEmail,
+            'user_phone' => $userPhone,
+            'user_gender' => $userGender,
+            'user_dob' => $userDob,
+            'user_relationship' => $userRelationship,
             'type' => $userType,
         ];
-
         $existingData = $new_data = $jsonData;
         $existingData['leave_employee_date'] = null;
         $new_data['leave_employee_date'] = $leaveEmployeeDate;
