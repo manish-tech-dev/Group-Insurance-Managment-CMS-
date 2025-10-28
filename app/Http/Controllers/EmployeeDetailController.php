@@ -272,4 +272,68 @@ class EmployeeDetailController extends Controller
         return view('preview-employee-information', compact('employeeDetail'));
     }
 
+    public function showUploadHealthCardModal( Request $request )
+    {
+        $companyId = $request->companyId;
+        $companyId = base64_decode($companyId, true);
+        if(!$companyId){
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid company ID',
+            ]);
+        }
+        $companyDetail = CompanyDetail::select('id', 'company_name')->find($companyId);
+        if(!$companyDetail){
+            return response()->json([
+                'success' => false,
+                'message' => 'Company not found',
+            ]);
+        }
+        return view('modal.upload-health-card-modal', compact('companyDetail'));
+    }
+
+    public function uploadHealthCards(Request $request)
+    {
+        $companyId = $request->company_id;
+        $healthCardFiles = $request->health_card_file;
+        
+        $rules = [
+            'health_card_file' => 'required|array',
+            'health_card_file.*' => 'required|file|mimes:pdf|max:5120',
+        ];
+
+        // Add custom messages dynamically using file names
+        if ($request->hasFile('health_card_file')) {
+            foreach ($request->file('health_card_file') as $index => $file) {
+                $messages["health_card_file.$index.max"] = 'The file "' . $file->getClientOriginalName() . '" must not be greater than 5MB.';
+                $messages["health_card_file.$index.mimes"] = 'The file "' . $file->getClientOriginalName() . '" must be a PDF.';
+                $messages["health_card_file.$index.required"] = 'The file "' . $file->getClientOriginalName() . '" is required.';
+            }
+        }
+
+        $validator = Validator::make($request->all(), $rules, $messages);
+        if($validator->fails()){
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $validator->errors()->all(),
+            ]);
+        }
+
+        $healthCardFiles = $validator->getData()['health_card_file'] ?? [];
+        foreach($healthCardFiles as $file){
+            $fileOriginalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+            $fileExtension = $file->getClientOriginalExtension();
+            $customFileName =  strtolower($fileOriginalName) . '.' . $fileExtension;
+            $folderPath = public_path('health_cards');
+            if(!file_exists($folderPath)){
+                mkdir($folderPath, 0777, true);
+            }
+             $file->move($folderPath, $customFileName);
+        }
+        return response()->json([
+            'success' => true,
+            'message' => 'Health cards uploaded successfully',
+        ]);
+    }
 }

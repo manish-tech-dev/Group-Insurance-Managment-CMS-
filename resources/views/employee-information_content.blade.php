@@ -9,6 +9,15 @@
     $totalMembers = $addUserRequestCount + $enrolledMembersCount;
     $totalValidMembers = config('constant.allow_max_employee_members')[$policyType] - 1 ?? 0;
     $isMaxMembersReached = $totalMembers >= $totalValidMembers ? true : false;
+    $uhid = $employeeDetail->uhid ?? null;
+    $healthCardUrl = null;
+    if($uhid){
+        $healthCardFileName = strtolower($uhid) . '.pdf';
+        $healthCardPath = public_path('health_cards/'.$healthCardFileName);
+        if(file_exists($healthCardPath)){
+            $healthCardUrl = url('health_cards/'.$healthCardFileName);
+        }
+    }
 ?>
 <div class="page-header">
     <div class="header-content">
@@ -94,6 +103,10 @@
                                     <h3 class="preview-title">Employee Details</h3>
                                     <div class="d-flex align-items-center gap-3"> 
                                         @cannot('isBroker')
+                                        {{-- download heath card  --}}
+                                        @if($healthCardUrl) 
+                                        <a href="{{ $healthCardUrl }}" target="_blank" class="action-link action-link-item font16"> <i class="bi bi-download"></i> Health Card</a>
+                                        @endif
                                         <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Leave Employee</a>
                                         <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
                                         @endcannot
@@ -178,7 +191,9 @@
                                                 <th>Gender</th>
                                                 <th>DOB</th>
                                                 <th>Relationship</th>
+                                                @cannot('isBroker')
                                                 <th>Actions</th>
+                                                @endcannot
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -186,6 +201,15 @@
                                                 @foreach ($employeeDetail->employeeMemberDetails as $employeeMemberDetail)
                                                     @php
                                                         $employeeMemberDetailId = base64_encode($employeeMemberDetail->id);
+                                                        $uhid = $employeeMemberDetail->uhid ?? null;
+                                                        $memberHealthCardUrl = null;
+                                                        if($uhid){
+                                                            $memberHealthCardFileName = strtolower($uhid) . '.pdf';
+                                                            $memberHealthCardPath = public_path('health_cards/'.$memberHealthCardFileName);
+                                                            if(file_exists($memberHealthCardPath)){
+                                                                $memberHealthCardUrl = url('health_cards/'.$memberHealthCardFileName);
+                                                            }
+                                                        }
                                                     @endphp
                                                     <tr>
                                                         <td>{{ $employeeMemberDetail->name }}</td>
@@ -194,12 +218,17 @@
                                                         <td>{{ $employeeMemberDetail->gender ?? 'N/A' }}</td>
                                                         <td>{{ $employeeMemberDetail->dob ?? 'N/A' }}</td>
                                                         <td>{{ ucwords($employeeMemberDetail->relationship) }}</td>
+                                                        @cannot('isBroker')
                                                         <td>
                                                             <div class="preview-card-content d-flex align-items-center gap-3">
                                                                 <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeMemberDetailId }}',true)" class="action-link action-link-item"> <i class="bi bi-pencil-square"></i> Edit</a>
                                                                 <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', true ,'{{ $employeeMemberDetailId }}')" class="action-link action-link-item"> <i class="bi bi-trash"></i> Leave Member</a>
+                                                                @if($memberHealthCardUrl)
+                                                                <a href="{{ $memberHealthCardUrl }}" target="_blank" class="action-link action-link-item font16"> <i class="bi bi-download"></i> Health Card</a>
+                                                                @endif
                                                             </div>
                                                         </td>
+                                                        @endcannot
                                                     </tr>
                                                 @endforeach
                                             @else

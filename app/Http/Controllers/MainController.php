@@ -48,6 +48,7 @@ class MainController extends Controller
             $companyDetails = CompanyDetail::with('user')
             ->with('insurancePlan')
             ->with('industryType')
+            ->withCount('employeeDetail')
             ->where('id', $companyId)
             ->first(); 
             $approvedRequestsCount = RaiseRequest::where('company_id', $companyId)->where('status', 'approved')->count();

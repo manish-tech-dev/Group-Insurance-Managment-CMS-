@@ -415,29 +415,7 @@
                                         Download Template
                                     </a>
                                 </div>
-                                {{-- <div class="download-template-btn">
-                                    <a href="{{ route('employee.export') }}" download>
-                                        Download Error Employee Details
-                                    </a>
-                                </div> --}}
-                                {{-- <div class="download-template-btn danger-btn"> --}}
-                                    {{-- <a href="{{ route('employee.export') }}">
-                                        Download Error Employee Details
-                                    </a> --}}
-                                    {{-- <form action="{{ route('employee.export') }}" method="POST">
-                                        @csrf
-                                        <button type="submit" target="_blank">Download Error Employee Details</button>
-                                    </form> --}}
-                                    
-                                {{-- </div> --}}
                             </div>
-                            {{-- <div class="csv-info">
-                                <strong>CSV Format Requirements:</strong><br>
-                                • File must be in CSV format (.csv)<br>
-                                • Include headers: Employee Name, Employee ID, Email, Phone, Department, Position<br>
-                                • Maximum file size: 10MB<br>
-                                • Ensure all required fields are filled
-                            </div> --}}
                         </div>
                         <div id="downloadErrorEmployeeDetails"></div>
                     </div>
@@ -448,12 +426,6 @@
                    <div class="tab-content active" id="employees-tab">
                     <div class="tab-panel">
                        <div style="padding: 24px 0px 0px 24px;">
-                           {{-- <div class="tab-panel-title">
-                               <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
-                                   <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
-                               </svg>
-                               Employee Management
-                           </div> --}}
                            <div class="tab-panel-title d-flex justify-content-between align-items-center mb-0">
                             <span class="d-flex align-items-center gap-2">
                                 <svg class="tab-icon" fill="currentColor" viewBox="0 0 20 20">
@@ -461,10 +433,10 @@
                                 </svg>
                                 Employee Management
                             </span>
-                            {{-- <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
-                                <i class="bi bi-plus-circle"></i>
-                                Add Employee
-                            </a> --}}
+                            <a class="action-link add-employee-link" onclick="openUploadHealthCardModal('{{$companyBase64Id}}')" href="javascript:void(0)">
+                                <i class="bi bi-upload"></i>
+                                Health Cards
+                            </a>
                         </div>
                            <div class="tab-panel-subtitle">
                                Manage and view all employees associated with this company
@@ -479,6 +451,12 @@
                     </div>
                 </div>
              </div>
+        </div>
+    </div>
+
+    <!--  Upload Health Card Modal -->
+    <div class="modal custom-modal fade" id="uploadHealthCardModal" tabindex="-1" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-container" id="uploadHealthCardModalContent">
         </div>
     </div>
 

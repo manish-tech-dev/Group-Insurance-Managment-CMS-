@@ -51,6 +51,8 @@ Route::middleware(['auth', 'verified', 'role:admin|broker|organization|hr|employ
 
 Route::middleware(['auth', 'verified', 'role:organization|hr|broker'])->group(function(){
     Route::post('/export-approved-requests-data', [ManagerRequestController::class, 'exportApprovedRequestsData'])->name('exportApprovedRequestsData');
+    Route::post('/show-upload-health-card-modal', [EmployeeDetailController::class, 'showUploadHealthCardModal'])->name('show.upload.health.card.modal');
+    Route::post('/upload-health-cards', [EmployeeDetailController::class, 'uploadHealthCards'])->name('upload.health.cards');
 });
 
 Route::middleware(['auth', 'verified', 'role:organization'])->group(function () {

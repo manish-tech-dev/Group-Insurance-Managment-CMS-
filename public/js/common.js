@@ -100,17 +100,121 @@ function validateForm(){
     return isValid;
 }
 
-$(document).ready(function() {
-    // Add spin animation for loading state
-    var style = document.createElement('style');
-    style.textContent = `
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }`;
-    document.head.appendChild(style);
+function openUploadHealthCardModal(companyId) {
+    if(companyId){
+        $.ajax({
+            url: '/show-upload-health-card-modal',
+            type: 'POST',
+            data: {
+                companyId: companyId
+            },
+            headers: {
+                'X-CSRF-TOKEN' : document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            },
+            success: function(response) {
+                $('#uploadHealthCardModalContent').html(response);
+                $('#uploadHealthCardModal').modal('show');
+            },
+            error: function(xhr, status, error) {
+                console.log(xhr.responseText);
+            },
+            beforeSend: function() {
+                $('#spinner-loader').show();
+            },
+            complete: function() {
+                $('#spinner-loader').hide();
+            }
+        });
+    }else{
+        toastr.error('Something went wrong', 'Error');
+        return false;
+    }
+}
 
-    $(".form-input-field").on('change', function() {
-        clearError(this);
+function handleHealthCardFileUpload(obj) {
+    let files = obj.files;
+    let message = '<ul>';
+    let error = false;
+    let count = 0;
+    for(let i = 0; i < files.length; i++){
+        let file = files[i];
+        let fileSize = file.size;
+        let fileName = file.name;
+        let fileType = file.type;
+        if(fileSize > 5 * 1024 * 1024){
+            message += '<li>' +  ++count + '). ' + fileName + ' : File size should be less than 5MB</li>';
+            error = true;
+        }
+        if (!fileType.startsWith('application/pdf')) {
+            message += '<li>' +  ++count + '). ' + fileName + ' : File type should be PDF</li>';
+            error = true;
+        }
+    }
+    message += '</ul>';
+    if(error){
+        obj.value = '';
+        $('#health_card_file_container').addClass('is-invalid').removeClass('uploaded');
+        $('#health_card_file_container i').removeClass('bi bi-cloud-upload').addClass('bi bi-check-circle')
+        $('#health_card_file_container p').text('Click to Upload Health Card');
+        $('#health_card_file_error').html(message);
+    }else{
+        let fileName = files.length == 1 ? files[0].name : 'uploaded ' + files.length + ' files successfully';
+        $('#health_card_file_container').addClass('uploaded').removeClass('is-invalid');
+        $('#health_card_file_container p').text(fileName);
+        $('#health_card_file_container i').removeClass('bi bi-cloud-upload').addClass('bi bi-check-circle');
+        $('#uploadHealthCardBtn').removeAttr('disabled');
+    }
+}
+
+function uploadHealthCards(obj){
+    let form = document.getElementById('uploadHealthCardForm');
+    let formData = new FormData(form);
+    $.ajax({
+        url: '/upload-health-cards',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+        },
+        success: function(response) {
+            if(response.success){
+                toastr.success(response.message, 'Success', {
+                    timeOut: 2000,
+                    onHidden: function() {
+                        closeCustomModal();
+                        window.location.reload();
+                    }
+                });
+            }else{
+                let message = '<ul>';
+                let count = 0;
+                if(response && response.errors){
+                    for (let index = 0; index < response.errors.length; index++) {
+                        const element = response.errors[index];
+                        message += '<li>' +  ++count + '). ' + element + '</li>';
+                    }
+                    message += '</ul>';
+                    if(count > 0){
+                        $('#health_card_file_error').html(message);
+                    }
+                    $('#health_card_file_container').addClass('is-invalid').removeClass('uploaded');
+                    $('#health_card_file_container i').removeClass('bi bi-cloud-upload').addClass('bi bi-check-circle')
+                    $('#health_card_file_container p').text('Click to Upload Health Card');
+                    $('#uploadHealthCardBtn').attr('disabled', true);
+                }
+            }
+        },
+        error: function(xhr, status, error) {
+            toastr.error(xhr.responseJSON.message, 'Error');
+            $('#uploadHealthCardBtn').attr('disabled', true);
+        },
+        beforeSend: function() {
+            $('#spinner-loader').show();
+        },
+        complete: function() {
+            $('#spinner-loader').hide();
+        }
     });
-});
+}

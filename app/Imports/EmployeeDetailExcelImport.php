@@ -74,7 +74,8 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                     $isRequestExists = true;
                 }
             }
-            if($rowData['relationship'] == 'self'){
+            $relationship = strtolower($rowData['relationship']);
+            if($relationship == 'self'){
                 $selfEmployeeId[] = $rowData['employeeid'];
             }
             $columnCount++;
@@ -83,6 +84,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
         foreach ($collection as $row) {
             $rowData = $row->toArray();
             // for column validation
+            $relationship = strtolower($rowData['relationship']);
             if ($index === 0) {
                 if($isRequestExists){
                     $requiredColumns = ['requestid', 'employeeid', 'name', 'email', 'phone', 'gender', 'dob', 'relationship', 'policy_start_date', 'policy_end_date', 'uhid', 'sum_insured'];
@@ -108,7 +110,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                     $this->columnErrorMsg = 'Column not matched with Template columns: ' . implode(', ', $missingColumns);
                     return;
                 }
-
+        
             }
             
             $employeeCount[$rowData['employeeid']] = isset($employeeCount[$rowData['employeeid']]) ? $employeeCount[$rowData['employeeid']] + 1 : 1;
@@ -117,8 +119,8 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has more than ' . $allowMaxMember . ' members';
             }
             // for both insert and update
-            if(!in_array(strtolower($rowData['relationship']), $allowRelationshipWithEmployee)){
-                $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has invalid relationship: ' . $rowData['relationship'];
+            if(!in_array($relationship, $allowRelationshipWithEmployee)){
+                $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has invalid relationship: ' . $relationship;
             }
             // for both insert and update
             foreach (['dob', 'policy_start_date', 'policy_end_date'] as $dateField) {
@@ -169,7 +171,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 }
             }
             if($requestResult){
-                if($rowData['relationship'] == 'self'){
+                if($relationship == 'self'){
                     $request_type = $requestResult->request_type;
                     $selfRequestType = $request_type;
                     if(in_array($rowData['email'], $employeeEmail) && $request_type == 'add'){
@@ -180,13 +182,13 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                     }
                 }
             }else{
-                if(in_array($rowData['email'], $employeeEmail) && $rowData['relationship'] == 'self'){
+                if(in_array($rowData['email'], $employeeEmail) && $relationship == 'self'){
                     $this->errors[$index] = 'Employee email: ' . $rowData['email'] . ' already exists';
                 }
-                if(in_array($rowData['phone'], $employeePhone) && $rowData['relationship'] == 'self'){
+                if(in_array($rowData['phone'], $employeePhone) && $relationship == 'self'){
                     $this->errors[$index] = 'Employee phone: ' . $rowData['phone'] . ' already exists';
                 }
-                if(in_array($rowData['employeeid'], $employeeId) && $rowData['relationship'] == 'self'){        
+                if(in_array($rowData['employeeid'], $employeeId) && $relationship == 'self'){        
                     $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' already exists';
                 }
             }
@@ -212,14 +214,14 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
             }
             $employeeDetail = EmployeeDetail::where('employee_id', $mainEmployeeId)->where('company_id', $this->companyId)->first();
             if(!$employeeDetail){
-                $CustomRules['email'] = $rowData['relationship'] == 'self' ? 'required|email|unique:users,email' : 'nullable|email';
-                $CustomRules['phone'] = $rowData['relationship'] == 'self' ? 'required|regex:/^[0-9\-\(\)\s]+$/|unique:users,contact_no' : 'nullable|regex:/^[0-9\-\(\)\s]+$/';
-                if($rowData['relationship'] == 'self'){
+                $CustomRules['email'] = $relationship == 'self' ? 'required|email|unique:users,email' : 'nullable|email';
+                $CustomRules['phone'] = $relationship == 'self' ? 'required|regex:/^[0-9\-\(\)\s]+$/|unique:users,contact_no' : 'nullable|regex:/^[0-9\-\(\)\s]+$/';
+                if($relationship == 'self'){
                     $employeeEmail[] = $rowData['email'];
                     $employeePhone[] = $rowData['phone'];
                 }
-                if($rowData['relationship'] != 'self' && !in_array($rowData['employeeid'], $selfEmployeeId) && $isRequestExists==false){
-                    $this->errors[$index] = 'Employee Relationship: ' . $rowData['relationship'] . ' is not valid for Employee ID: ' . $rowData['employeeid'];
+                if($relationship != 'self' && !in_array($rowData['employeeid'], $selfEmployeeId) && $isRequestExists==false){
+                    $this->errors[$index] = 'Employee Relationship: ' . $relationship . ' is not valid for Employee ID: ' . $rowData['employeeid'];
                 }
             }else{
                 if(!$isRequestExists || ($requestResult && $requestResult->request_type == 'add')){
@@ -228,44 +230,44 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 $CustomRules['email'] = 'nullable|email';
                 $CustomRules['phone'] = 'nullable|regex:/^[0-9\-\(\)\s]+$/';
             }
-
-            if($rowData['relationship'] == 'self'){
+        
+            if($relationship == 'self'){
                 $employeeId[] = $rowData['employeeid'];
             }
-
-            if($rowData['relationship'] != 'self' && strtolower($rowData['relationship']) != 'child' ){
-                if(isset($selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']])){
-                    $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']]++;
+        
+            if($relationship != 'self' && $relationship != 'child' ){
+                if(isset($selfEmployeeMembers[$rowData['employeeid']][$relationship])){
+                    $selfEmployeeMembers[$rowData['employeeid']][$relationship]++;
                 }else{
-                    $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $mainEmployeeId)->where('relationship', strtolower($rowData['relationship']))->first();
+                    $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $mainEmployeeId)->where('relationship', $relationship)->first();
                     if($requestResult){
                         if($employeeMemberDetail && $requestResult->request_type=='add'){
-                            $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] = 2;
+                            $selfEmployeeMembers[$rowData['employeeid']][$relationship] = 2;
                             $selfEmployeeMembers[$rowData['employeeid']]['dbexists'] = true;
                         }
                     }else{
                         if($employeeMemberDetail){
-                            $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] = 2;
+                            $selfEmployeeMembers[$rowData['employeeid']][$relationship] = 2;
                             $selfEmployeeMembers[$rowData['employeeid']]['dbexists'] = true;
                         }else{
-                            $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] = 1;
+                            $selfEmployeeMembers[$rowData['employeeid']][$relationship] = 1;
                         }
                     }
                 }
-            }else if(strtolower($rowData['relationship']) == 'child'){
-                $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $mainEmployeeId)->where('relationship', strtolower($rowData['relationship']))->first();
+            }else if($relationship == 'child'){
+                $employeeMemberDetail = EmployeeMemberDetail::where('employee_id', $mainEmployeeId)->where('relationship', $relationship)->first();
                 if($employeeMemberDetail){
-                    if(isset($selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']])){
-                        $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']]++;
+                    if(isset($selfEmployeeMembers[$rowData['employeeid']][$relationship])){
+                        $selfEmployeeMembers[$rowData['employeeid']][$relationship]++;
                     }else{
-                        $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] = 1;
+                        $selfEmployeeMembers[$rowData['employeeid']][$relationship] = 1;
                     }
                     $selfEmployeeMembers[$rowData['employeeid']]['dbexists'] = true;
                 }else{
-                    if(isset($selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']])){
-                        $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']]++;
+                    if(isset($selfEmployeeMembers[$rowData['employeeid']][$relationship])){
+                        $selfEmployeeMembers[$rowData['employeeid']][$relationship]++;
                     }else{
-                        $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] = 1;
+                        $selfEmployeeMembers[$rowData['employeeid']][$relationship] = 1;
                     }
                 }
                 $maxAgeDate = Carbon::now()->subYears(config('constant.children_age_limit'))->format('Y-m-d');
@@ -273,15 +275,15 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                     $this->errors[$index] = 'Child dob is greater than ' . config('constant.children_age_limit') . ' years old';
                 }
             }
-            $checkRelationshipCount = ($rowData['relationship'] == 'child') ? 2 : 1;
-            if(isset($selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']]) && $selfEmployeeMembers[$rowData['employeeid']][$rowData['relationship']] > $checkRelationshipCount){
+            $checkRelationshipCount = ($relationship == 'child') ? 2 : 1;
+            if(isset($selfEmployeeMembers[$rowData['employeeid']][$relationship]) && $selfEmployeeMembers[$rowData['employeeid']][$relationship] > $checkRelationshipCount){
                 if(isset($selfEmployeeMembers[$rowData['employeeid']]['dbexists'])){
-                    $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has more than ' . $checkRelationshipCount . ' ' . $rowData['relationship'] . ' members including in System';
+                    $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has more than ' . $checkRelationshipCount . ' ' . $relationship . ' members including in System';
                 }else{
-                    $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has more than ' . $checkRelationshipCount . ' ' . $rowData['relationship'] . ' members';
+                    $this->errors[$index] = 'Employee ID: ' . $rowData['employeeid'] . ' has more than ' . $checkRelationshipCount . ' ' . $relationship . ' members';
                 }
             }
-
+        
             // UHID Validation to check duplicate UHID is exists or not in excel file
             if($rowData['uhid']){
                 if(in_array(strtolower($rowData['uhid']), $uhidArray)){
@@ -290,7 +292,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                     $uhidArray[] = strtolower($rowData['uhid']);
                 }
             }
-
+        
             if(!$isRequestExists || ($requestResult && $requestResult->request_type == 'add')){
                 $CustomRules['uhid'] = ['nullable','regex:/^[A-Za-z0-9]+$/',
                     Rule::unique('employee_details', 'uhid'),
@@ -307,7 +309,7 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 ];
             }
             $customValidate = Validator::make($rowData, $CustomRules);
-
+        
             if($customValidate->fails()){
                 $this->errors[$index] = [ 
                     'employeeid' => $row['employeeid'] ?? null,

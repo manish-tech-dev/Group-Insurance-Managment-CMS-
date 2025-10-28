@@ -366,12 +366,20 @@
                                         </svg>
                                         Employee Management
                                     </span>
-                                    @if ($companyDetails->insurance_plan_id)
-                                    <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
-                                        <i class="bi bi-plus-circle"></i>
-                                        Add Employee
-                                    </a>
-                                    @endif
+                                    <span class="d-flex align-items-center gap-2">
+	                                    @if ($companyDetails->insurance_plan_id)
+	                                    <a class="action-link add-employee-link" href="{{ route('create.employee.account.request', ['companyId' => $companyBase64Id]) }}">
+	                                        <i class="bi bi-plus-circle"></i>
+	                                        Add Employee
+	                                    </a>
+	                                    @endif
+	                                    @if ($companyDetails->employee_detail_count > 0)
+	                                        <a class="action-link add-employee-link" onclick="openUploadHealthCardModal('{{$companyBase64Id}}')" href="javascript:void(0)">
+	                                            <i class="bi bi-upload"></i>
+	                                            Health Cards
+	                                        </a>
+	                                    @endif
+                                    </span>
                                 </div>
                                 <div class="tab-panel-subtitle">
                                     Manage and view all employees associated with this company
@@ -487,6 +495,12 @@
       <!--  HR Account Modal -->
       <div class="modal fade" id="hrAccountModal" tabindex="-1" data-backdrop="static">
         <div class="modal-dialog modal-dialog-centered modal-container" id="hrAccountModalContent">
+        </div>
+    </div>
+
+    <!--  Upload Health Card Modal -->
+    <div class="modal custom-modal fade" id="uploadHealthCardModal" tabindex="-1" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-container" id="uploadHealthCardModalContent">
         </div>
     </div>
     
