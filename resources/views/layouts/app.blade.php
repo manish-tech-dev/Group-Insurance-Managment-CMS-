@@ -1,3 +1,4 @@
+@props(['is_temp_password' => false])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -51,7 +52,13 @@
         </div>
 
         <div class="min-h-screen main-container">
-            @include('layouts.navigation')
+            @if($is_temp_password)
+                <div class="alert alert-warning">
+                    <strong>Warning!</strong> Your password is temporary. Please change it right now.
+                </div>
+            @else
+                @include('layouts.navigation')
+            @endif
 
             <!-- Page Heading -->
             @if (isset($header))

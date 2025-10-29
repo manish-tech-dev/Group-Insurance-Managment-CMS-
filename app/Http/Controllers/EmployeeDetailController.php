@@ -90,7 +90,7 @@ class EmployeeDetailController extends Controller
                                 $user_id = $user->id;
                             }else{
 
-                                $tempPassword = 'emp123';
+                                $tempPassword = substr(str_shuffle('AaBbCc123!@#$%^&*()'), 0, 12);
                                 $user = new User();
                                 $user->name = $name;
                                 $user->email = $email;
@@ -99,6 +99,8 @@ class EmployeeDetailController extends Controller
                                 $user->dob = $dob;
                                 $user->role_id = 5;
                                 $user->password = Hash::make($tempPassword);
+                                $user->user_password = $tempPassword;
+                                $user->is_temp_password = true;
                                 $user->save();
                                 $user_id = $user->id;
 

@@ -1,4 +1,5 @@
-<x-app-layout>
+<?php $is_temp_password = $is_temp_password ?? false; ?>
+<x-app-layout :is_temp_password="$is_temp_password">
     {{-- <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
             {{ __('Profile') }}

@@ -68,7 +68,12 @@ class AuthenticatedSessionController extends Controller
             }
         }
         $request->session()->regenerate();
-        return redirect('/dashboard');
+        if($user->is_temp_password){
+            Session::put('is_temp_password', true);
+            return redirect()->route('change.password');
+        }else{
+            return redirect('/dashboard');
+        }
     }
 
     /**

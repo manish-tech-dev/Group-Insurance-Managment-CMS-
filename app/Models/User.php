@@ -27,6 +27,8 @@ class User extends Authenticatable
         'contact_no',
         'gender',
         'dob',
+        'user_password',
+        'is_temp_password',
     ];
 
     /**

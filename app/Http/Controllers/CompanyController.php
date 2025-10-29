@@ -122,9 +122,13 @@ class CompanyController extends Controller
                 $user->name = 'organization user';
                 $user->email = $validated['company_email'];
                 $user->contact_no = $validated['company_phone'];
-                $tempPassword = 'admin123';
                 if (!$userId) {
+                    $tempPassword =  substr(str_shuffle('AaBbCc123!@#$%^&*()'), 0, 12);
                     $user->password = Hash::make($tempPassword);
+                    $user->user_password = $tempPassword;
+                    $user->is_temp_password = true;
+                }else{
+                    $tempPassword = $user->user_password;
                 }
                 $user->role_id = 3;
                 $user->save();

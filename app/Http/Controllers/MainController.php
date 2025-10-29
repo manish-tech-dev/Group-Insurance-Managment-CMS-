@@ -19,6 +19,11 @@ class MainController extends Controller
         if (!Auth::check()) {
             return redirect()->route('login');
         }
+        // to redirect to change password page if is_temp_password is true
+        $is_temp_password = Session::get('is_temp_password');
+        if($is_temp_password){
+            return redirect()->route('change.password');
+        }
         
         $role = Auth::user()->role->name; 
         if($role == 'broker'){

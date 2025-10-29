@@ -7,7 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
-
+use Illuminate\Support\Facades\Auth;
 class PasswordController extends Controller
 {
     /**
@@ -19,11 +19,15 @@ class PasswordController extends Controller
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
-
-        $request->user()->update([
+        $dataArr = [
             'password' => Hash::make($validated['password']),
-        ]);
-
-        return back()->with('status', 'password-updated');
+            'user_password' => $validated['password'],
+        ];
+        if(Auth::user()->is_temp_password){
+            $request->session()->forget('is_temp_password');
+            $dataArr['is_temp_password'] = false;
+        }
+        $request->user()->update($dataArr);
+        return redirect()->route('dashboard')->with('status', 'password-updated');
     }
 }

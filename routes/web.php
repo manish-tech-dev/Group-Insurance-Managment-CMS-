@@ -26,7 +26,7 @@ Route::get('/', function () {
         return redirect('/dashboard');
     }
     return view('auth.login');
-});
+})->name('home');
 
 Route::get('/leave-request', [ManagerRequestController::class, 'leaveEmployeeOrMemberAccountRequest'])->name('leave.request');    
 Route::post('/generate-otp', [MainController::class, 'generateOtp'])->name('generate.otp');
@@ -91,5 +91,6 @@ Route::middleware(['auth', 'verified', 'role:broker'])->group(function () {
 Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
 Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+Route::get('/change-password', [ProfileController::class, 'edit'])->name('change.password');
 
 require __DIR__.'/auth.php';
