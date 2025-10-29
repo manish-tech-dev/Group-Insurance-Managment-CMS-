@@ -273,6 +273,11 @@
         $companyId = $companyDetails->id ?? null;
         $companyBase64Id = base64_encode($companyDetails->id) ?? null;
         $approvedRequestsCount = $approvedRequestsCount ?? 0;
+        $policyDocumentUrl = null;
+        if($companyDetails->insurancePlan->policy_document){
+            $policyDocument = json_decode($companyDetails->insurancePlan->policy_document, true);
+            $policyDocumentUrl = url('uploads/insurance_plan_document/'.$policyDocument['uploaded_name']);
+        }
     ?>
     <div class="main-dashboard">
         <div class="sm:px-4 lg:px-4" style="padding: 1rem 3.0rem;">
@@ -282,6 +287,7 @@
                     <div class="preview-section">
                         <div class="preview-title d-flex justify-content-between align-items-center">
                             <h3 class="">{{ $companyDetails?->company_name ?? 'N/A' }}</h3>
+                            <span>
                             @if ($companyDetails->employee_detail_count > 0)
                                 @can('isOrganization')
                                     {{-- <a href="{{ route('hr.create', ['companyId' => base64_encode($companyDetails->id)]) }}"><i class="bi bi-plus"></i>Add HR Account</a> --}}
@@ -290,6 +296,12 @@
                                     </a>
                                 @endcan                            
                             @endif
+                            @if($policyDocumentUrl)
+	                            <a href="{{ $policyDocumentUrl }}" target="_blank" style="cursor: pointer; padding-left: 10px;">
+	                                <i class="download-icon bi bi-download"></i> Download Policy Document
+	                            </a>
+                            @endif
+                        </span>
                         </div>
                         @if ($companyDetails)
                             <div class="preview-card">

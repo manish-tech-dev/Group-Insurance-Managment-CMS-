@@ -624,15 +624,18 @@ class ManagerRequestController extends Controller
         if (!$employeeId) {
             abort(404, 'Invalid employee ID');
         }
-        $employeeDetail = $companyId = $companyName = null;
+        $employeeDetail = $companyId = $companyName = $employeeName = null;
         if ($isMember && $type == 'edit') {
             $result = EmployeeMemberDetail::with(['employeeDetail' => function ($query) {
                 $query->select('id', 'company_id', 'employee_id');
             }])->where('id', $employeeId)->first();
             if ($result) {
                 $companyId = $result->employeeDetail->company_id;
+                $userResult = EmployeeDetail::with('user:id,name')->where('id', $result->employeeDetail->id)->first();
+                $employeeName = $userResult->user->name;
             }
             $employeeDetail = $result;
+            $employeeDetail->employeeName = $employeeName;
         } else {
             $result = EmployeeDetail::with('user')->where('id', $employeeId)->first();
             if ($result) {

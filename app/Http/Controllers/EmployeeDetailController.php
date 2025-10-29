@@ -193,6 +193,15 @@ class EmployeeDetailController extends Controller
             ->where('company_id', $companyId)
             ->whereHas('user');
         return DataTables::eloquent($employeeDetails)
+            ->addColumn('emp_id', function($employeeDetail) {
+                if($employeeDetail->employee_id){
+                        $empArr = explode('_', $employeeDetail->employee_id);
+                    $employeeId = $empArr[2];
+                }else{
+                    $employeeId = null;
+                }
+                return $employeeId ?? '-';
+            })
             ->addColumn('user_name', fn($employeeDetail) => $employeeDetail->user->name ?? '-')
             ->addColumn('user_email', fn($employeeDetail) => $employeeDetail->user->email ?? '-')
             ->addColumn('user_contact_no', fn($employeeDetail) => $employeeDetail->user->contact_no ?? '-')

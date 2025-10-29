@@ -4,6 +4,7 @@
 <table class="employee-table" id="employees-table">
     <thead>
         <tr>
+            <th><span>EMP ID</span></th>
             <th><span>NAME</span></th>
             <th><span>EMAIL</span></th>
             <th><span>CONTACT NO</span></th>
@@ -43,6 +44,7 @@
                 }
             },
             columns: [
+                { data: 'emp_id', name: 'emp_id' },
                 { data: 'user_name', name: 'user_name' },
                 { data: 'user_email', name: 'user_email' },
                 { data: 'user_contact_no', name: 'user_contact_no' },

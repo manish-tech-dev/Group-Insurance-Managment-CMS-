@@ -222,7 +222,7 @@
                                                         <td>
                                                             <div class="preview-card-content d-flex align-items-center gap-3">
                                                                 <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeMemberDetailId }}',true)" class="action-link action-link-item"> <i class="bi bi-pencil-square"></i> Edit</a>
-                                                                <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', true ,'{{ $employeeMemberDetailId }}')" class="action-link action-link-item"> <i class="bi bi-trash"></i> Leave Member</a>
+                                                                <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', true ,'{{ $employeeMemberDetailId }}')" class="action-link action-link-item"> <i class="bi bi-trash"></i> Delete Member</a>
                                                                 @if($memberHealthCardUrl)
                                                                 <a href="{{ $memberHealthCardUrl }}" target="_blank" class="action-link action-link-item font16"> <i class="bi bi-download"></i> Health Card</a>
                                                                 @endif

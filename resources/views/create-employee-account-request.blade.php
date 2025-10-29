@@ -65,7 +65,7 @@
                             <label for="employee_name" class="form-label">
                                 Employee Name <span class="required">*</span>
                             </label>
-                            <input type="text" id="employee_name" value="" name="employee_name" class="form-input form-input-item" placeholder="Enter company name" required>
+                            <input type="text" id="employee_name" value="" name="employee_name" class="form-input form-input-item" placeholder="Enter employee name" required>
                             <div class="invalid-feedback input-error-message" id="employee_name_error">
                                 Please enter employee name.
                             </div>
@@ -127,7 +127,7 @@
                             <label for="employee_dob" class="form-label">
                                 Employee DOB <span class="required">*</span>
                             </label>
-                            <input type="date" id="employee_dob" max="{{ date('Y-m-d') }}" value="" name="employee_dob" class="form-input form-input-item" placeholder="Enter employee DOB" required>
+                            <input type="date" id="employee_dob" min="{{ date('Y-m-d', strtotime('-100 years')) }}" max="{{ date('Y-m-d', strtotime('-18 years')) }}" value="" name="employee_dob" class="form-input form-input-item" placeholder="Enter employee DOB" required>
                             <div class="invalid-feedback input-error-message" id="employee_dob_error">
                                 Please enter employee DOB.
                             </div>
