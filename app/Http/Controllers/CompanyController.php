@@ -17,6 +17,7 @@ use Yajra\DataTables\Facades\DataTables;
 use App\Mail\EmailToOrganizationUser;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\EmailToAssignHrRole;
+use App\Models\RaiseRequest;
 class CompanyController extends Controller
 {
     /**
@@ -258,15 +259,24 @@ class CompanyController extends Controller
         }
         $validated = $validate->validated();
         $hrEmail = $validated['hrEmail'];
-        $hr_result = User::where('email', $hrEmail)->first();
+        $hr_result = User::where('email', $hrEmail)->whereIn('role_id', [4, 5])->first();
         $hr_id = $hr_result?->id;
 
         $employeeDetail = EmployeeDetail::where('user_id', $hr_id)->where('company_id', $companyId)->first();
-        if($employeeDetail){
-            $tempPassword = 'hr123';
+        if($employeeDetail){ 
+            $employeeId = $employeeDetail->employee_id;
+            $employeeLeaveRequest = RaiseRequest::where('employee_id', $employeeId)->where('request_type', 'leave')->where('user_type', 'self')->where('status', 'approved')->first();
+            if($employeeLeaveRequest){
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Employee has a pending leave request So you can not assign HR account',
+                ]);
+            }
+
+            $tempPassword =  $hr_result->user_password;
             // To make this user as hr
             $hr_result->role_id = 4;
-            $hr_result->password = Hash::make($tempPassword);
+            // $hr_result->password = Hash::make($tempPassword);
             $hr_result->save();
 
             // To make this user as hr

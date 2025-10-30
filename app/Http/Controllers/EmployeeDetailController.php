@@ -73,10 +73,8 @@ class EmployeeDetailController extends Controller
                         $requestResult = null;
                         if($requestId){
                             $requestResult = RaiseRequest::where('id', $requestId)->where('status', 'approved')->first();
-                            $employeeId = $row['employeeid'];
-                        }else{
-                            $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
                         }
+                        $employeeId = 'emp_'.$companyId.'_'.$row['employeeid'];
 
                         if($relationship && strtolower($relationship) == 'self'){
                             $employeeDetail = EmployeeDetail::with('user')->where('employee_id', $employeeId)->first();
@@ -188,10 +186,10 @@ class EmployeeDetailController extends Controller
     public function getEmployees($companyId)
     {
         $companyId = base64_decode($companyId, true);
-        $employeeDetails = EmployeeDetail::with('user')
-            ->select('employee_details.*')
-            ->where('company_id', $companyId)
-            ->whereHas('user');
+        $employeeDetails = EmployeeDetail::with(['user' => function ($query) {
+                $query->withTrashed(); 
+            }])->select('employee_details.*')
+            ->where('company_id', $companyId);
         return DataTables::eloquent($employeeDetails)
             ->addColumn('emp_id', function($employeeDetail) {
                 if($employeeDetail->employee_id){
@@ -211,6 +209,13 @@ class EmployeeDetailController extends Controller
             ->addColumn('policy_end_date', fn($employeeDetail) => $employeeDetail->policy_end_date ?? '-')
             ->addColumn('uhid', fn($employeeDetail) => $employeeDetail->uhid ?? '-')
             ->addColumn('sum_insured', fn($employeeDetail) => $employeeDetail->sum_insured ?? '-')
+            ->addColumn('status', function($employeeDetail) {
+                if($employeeDetail->user->deleted_at){
+                    return 'EXIT';
+                }else{
+                    return 'ACTIVE';
+                }
+            })
             ->addColumn('actions', function($employeeDetail) {
                 $employeeId = base64_encode($employeeDetail->user_id);
                 return '

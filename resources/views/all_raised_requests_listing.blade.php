@@ -112,8 +112,8 @@
                     }
                 },
                 error: function(xhr, status, error) {
-                    console.log(xhr.responseJSON.error);
-                    toastr.error(xhr.responseJSON.error, 'Error');
+                    console.log(xhr.responseJSON.message);
+                    toastr.error(xhr.responseJSON.message, 'Error');
                 },
                 beforeSend: function() {
                     $("#spinner-loader").show();

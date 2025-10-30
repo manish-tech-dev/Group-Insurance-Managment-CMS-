@@ -27,9 +27,15 @@ class ApprovedRequestExcelExport implements FromCollection, WithHeadings, WithSt
             if($approvedRequest->status == 'approved'){
             $newData = json_decode($approvedRequest->new_data, true) ?? [];
             $genderKey = array_search(ucwords($newData['user_gender']), config('constant.gender_type'));
+            if($approvedRequest->employee_id){
+                $empArr = explode('_', $approvedRequest->employee_id);
+                $employeeId = $empArr[2];
+            }else{
+                $employeeId = $approvedRequest->employee_id;
+            }
                 $rowData = [
                     'Request ID' => $approvedRequest->id,
-                    'EmployeeId' => $approvedRequest->employee_id,
+                    'Employee ID' => $employeeId,
                     'Name' => $newData['user_name'],
                     'Email' => $newData['user_email'] ?? '',
                     'Phone' => $newData['user_phone'] ?? '',
@@ -73,7 +79,7 @@ class ApprovedRequestExcelExport implements FromCollection, WithHeadings, WithSt
                         $rowData['Sum Insured'] = $approvedRequest?->employeeMemberDetail?->sum_insured ?? '';
                     }
                 }else{
-                    $rowData['Policy Start Date'] = '';
+                    $rowData['Policy Start Date'] = isset($newData['user_policy_start_date']) ? date('d/m/Y', strtotime($newData['user_policy_start_date'])) : '';
                     $rowData['UHID'] = '';
                     $rowData['Sum Insured'] = '';
                 }

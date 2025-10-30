@@ -134,6 +134,18 @@
                         </div>
                     </div>
 
+                    <div class="form-row">
+                        <div class="form-section input-item-container">
+                            <label for="employee_joining_date" class="form-label">
+                                Employee Joining Date <span class="required">*</span>
+                            </label>
+                            <input type="date" id="employee_joining_date" value="" name="employee_joining_date" class="form-input form-input-item" placeholder="Enter employee joining date" required>
+                            <div class="invalid-feedback input-error-message" id="employee_joining_date_error">
+                                Please enter employee joining date.
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-section input-item-container">
                         <div class="d-flex align-items-center gap-2" id="add_employee_member_container">
                             <span class="">Add Employee Member</span>
@@ -303,6 +315,12 @@
             const employeeDob = document.getElementById('employee_dob');
             if (!employeeDob.value) {
                 showError(employeeDob, 'employee_dob_error');
+                isValid = false;
+            }
+            // Validate Employee Joining Date
+            const employeeJoiningDate = document.getElementById('employee_joining_date');
+            if (!employeeJoiningDate.value) {
+                showError(employeeJoiningDate, 'employee_joining_date_error');
                 isValid = false;
             }
             var allMemberRelationship = [];

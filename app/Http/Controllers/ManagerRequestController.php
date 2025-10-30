@@ -134,6 +134,16 @@ class ManagerRequestController extends Controller
         if (!$request) {
             return response()->json(['status' => false, 'message' => 'Request not found'], 404);
         }
+        
+        $employeeId = $request->employee_id;
+        $requestType = $request->request_type;
+        $userType = $request->user_type;
+        if(strtolower($requestType)=='add' && strtolower($userType)=='member') {
+            $memberRequest = RaiseRequest::where('request_type','add')->where('user_type','self')->where('status','pending')->where('employee_id',$employeeId)->first();
+            if($memberRequest){
+                return response()->json(['status' => false, 'message' => 'Please Approve Employee Account First'], 404);
+            }
+        }
         $request->status = 'approved';
         $request->approved_by = Auth::user()->id;
         $request->save();
@@ -271,6 +281,7 @@ class ManagerRequestController extends Controller
             'employee_gender' => 'required',
             'employee_id' => 'required|string|max:50',
             'employee_dob' => 'required|date',
+            'employee_joining_date' => 'required|date',
 
             'members' => 'nullable|array|max:' . $countMaxEmployeeMembers,
             'members.*.member_name' => 'required|string|max:255',
@@ -288,6 +299,7 @@ class ManagerRequestController extends Controller
             'employee_gender' => 'Employee Gender',
             'employee_id' => 'Employee ID',
             'employee_dob' => 'Employee Date of Birth',
+            'employee_joining_date' => 'Employee Joining Date',
             'members.*.member_name' => 'Member Name',
             'members.*.member_email' => 'Member Email',
             'members.*.member_phone' => 'Member Phone',
@@ -340,6 +352,7 @@ class ManagerRequestController extends Controller
             'user_phone' => $validated['employee_phone'],
             'user_gender' => config('constant.gender_type')[strtoupper($validated['employee_gender'])],
             'user_dob' => $validated['employee_dob'],
+            'user_policy_start_date' => $validated['employee_joining_date'],
         ];
         $raiseRequest = new RaiseRequest();
         $raiseRequest->company_id = $company_id;

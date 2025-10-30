@@ -107,7 +107,7 @@
                                         @if($healthCardUrl) 
                                         <a href="{{ $healthCardUrl }}" target="_blank" class="action-link action-link-item font16"> <i class="bi bi-download"></i> Health Card</a>
                                         @endif
-                                        <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Leave Employee</a>
+                                        <a href="javascript:void(0)" onclick="openLeaveEmployeeMemberModal('{{ $companyBase64Id }}', '{{ $employeeBase64Id }}', false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Exit Employee</a>
                                         <a href="javascript:void(0)" onclick="openEmployeeMemberAddDetailsModal('edit', '{{ $employeeDetailId }}',false)" class="action-link action-link-item font16"> <i class="bi bi-pencil-square"></i> Edit Details</a>
                                         @endcannot
                                     </div>
@@ -151,17 +151,9 @@
                                     <div class="preview-label">Policy Number:</div>
                                     <div class="preview-value">{{ $employeeDetail->company?->insurancePlan?->policy_number ?? 'N/A' }}</div>
 
-                                    <div class="preview-label">Premium Amount:</div>
-                                    <div class="preview-value">{{ $employeeDetail->company?->insurancePlan->premium_amount ?? 'N/A' }}</div>
-                                </div>
-                                <div class="preview-row">
                                     <div class="preview-label">Policy Type:</div>
                                     <div class="preview-value">
                                         {{ config('constant.policy_type')[$employeeDetail->company?->insurancePlan?->policy_type ?? ''] ?? 'N/A' }}
-                                    </div>
-                                    <div class="preview-label"></div>
-                                    <div class="preview-value">
-
                                     </div>
                                 </div>
                                 @else

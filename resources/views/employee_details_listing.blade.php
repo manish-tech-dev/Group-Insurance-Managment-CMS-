@@ -14,6 +14,7 @@
             <th><span>POLICY END DATE</span></th>
             <th><span>UHID</span></th>
             <th><span>SUM INSURED</span></th>
+            <th><span>STATUS</span></th>
             <th>ACTIONS</th>
         </tr>
     </thead>
@@ -54,6 +55,7 @@
                 { data: 'policy_end_date', name: 'policy_end_date' },
                 { data: 'uhid', name: 'uhid' },
                 { data: 'sum_insured', name: 'sum_insured' },
+                { data: 'status', name: 'status' },
                 { data: 'actions', name: 'actions' }
             ]
         });

@@ -532,6 +532,12 @@
                     success: function(response) {
                         $('#hrAccountModalContent').html(response);
                         $('#hrAccountModal').modal('show');
+                    },
+                    beforeSend: function() {
+                        $('#spinner-loader').show();
+                    },
+                    complete: function() {
+                        $('#spinner-loader').hide();
                     }
                 });
             }

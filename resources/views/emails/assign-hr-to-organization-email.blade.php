@@ -116,7 +116,7 @@
             </div>
             
             <div class="security-note">
-                <strong>Security Notice:</strong> Please change your password after your first login for security purposes.
+                <strong>Security Notice:</strong> Please change your password if you haven’t done so after your first login, for security reasons.
             </div>
             
             <div style="text-align: center;">

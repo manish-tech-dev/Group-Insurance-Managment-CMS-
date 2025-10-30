@@ -8,7 +8,7 @@
             <th><span>NAME</span></th>
             <th><span>GENDER</span></th>
             <th><span>DOB</span></th>
-            <th><span>USER TYPE</span></th>
+            <th><span>RELATION</span></th>
             <th><span>STATUS</span></th>
             <th><span>CREATED AT</span></th>
             {{-- <th><span>ACTIONS</span></th> --}}

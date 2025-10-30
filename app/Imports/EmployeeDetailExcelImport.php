@@ -158,7 +158,8 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                         $this->errors[] = 'Invalid Company Details To Update the Employee Details';
                         return;
                     }
-                    $requestResult = RaiseRequest::where('employee_id', $rowData['employeeid'])
+                    $cumtomEmployeeId = 'emp_'.$this->companyId.'_'.$rowData['employeeid'];
+                    $requestResult = RaiseRequest::where('employee_id', $cumtomEmployeeId)
                     ->where('id', $rowData['requestid'])
                     ->where('company_id', $this->companyId)
                     ->where('status', 'approved')
@@ -204,11 +205,12 @@ class EmployeeDetailExcelImport implements ToCollection, WithHeadingRow, WithChu
                 'sum_insured' => 'nullable|numeric',
             ];
             if($requestResult){
-                if($requestResult->request_type=='add'){
-                    $mainEmployeeId = 'emp_'.$this->companyId.'_'.$rowData['employeeid'];
-                }else{
-                    $mainEmployeeId = $rowData['employeeid'];
-                }
+                // if($requestResult->request_type=='add'){
+                //     $mainEmployeeId = 'emp_'.$this->companyId.'_'.$rowData['employeeid'];
+                // }else{
+                //     $mainEmployeeId = $rowData['employeeid'];
+                // }
+                $mainEmployeeId = 'emp_'.$this->companyId.'_'.$rowData['employeeid'];
             }else{
                 $mainEmployeeId = 'emp_'.$this->companyId.'_'.$rowData['employeeid'];
             }
