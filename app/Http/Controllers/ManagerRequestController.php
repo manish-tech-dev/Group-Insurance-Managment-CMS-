@@ -273,7 +273,7 @@ class ManagerRequestController extends Controller
         $companyResult = CompanyDetail::with('insurancePlan:id,policy_type')->where('id', $company_id)->first(['insurance_plan_id']);
         $policyType = $companyResult->insurancePlan->policy_type;
         $allowRelationshipWithEmployee = config('constant.allow_relationship_with_employee')[$policyType] ?? [];
-        $countMaxEmployeeMembers = config('constant.allow_max_employee_members')[$policyType] - 2 ?? 0;
+        $countMaxEmployeeMembers = (config('constant.allow_max_employee_members')[$policyType] - 1) ?? 0;
         $validator = Validator::make($request->all(), [
             'employee_name' => 'required|string|max:255',
             'employee_email' => 'required|email|unique:users,email',

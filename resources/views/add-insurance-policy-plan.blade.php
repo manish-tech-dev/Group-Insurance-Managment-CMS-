@@ -217,7 +217,7 @@
                             <i class="fa fa-cloud-upload"></i>
                             <p>{{ $insuranceDetails && $insurancePolicyDocument['original_name'] ? $insurancePolicyDocument['original_name'] : 'Click to Upload Policy Document' }}</p>
                         </div>  
-                        <input type="file" class="form-control hidden" id="policy_file" name="policy_file" accept=".pdf,.jpg,.jpeg,.png" onchange="handlePolicyFileUpload(this)" required>
+                        <input type="file" class="form-control hidden" id="policy_file" name="policy_file" accept=".pdf" onchange="handlePolicyFileUpload(this)" required>
                         <small class="form-text">Accepted formats: PDF (Max size: 5MB)</small>
                         <div class="invalid-feedback" id="policy_file_error">
                             Please Upload a valid Policy Document.

@@ -268,6 +268,7 @@
         }
         function validateEmployeeDetailsForm() {
             let isValid = true;
+            let maxChildAgeDate = '{{config('constant.children_age_limit')}}';
             var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             var phoneRegex = /^[0-9\-\(\)\s]+$/;
             clearAllErrors();
@@ -333,6 +334,7 @@
                 let memberRelationship = document.getElementById('member_relationship_' + employeeId);
                 let memberGender = document.getElementById('member_gender_' + employeeId);
                 let memberDob = document.getElementById('member_dob_' + employeeId);
+                let memberDobCount = getYearDiffSimple(memberDob.value);
 
                 let employeeGenderValue = document.getElementById('employee_gender').value.toLowerCase();
                 if(memberName.value == '' || memberName.value == null){
@@ -396,6 +398,11 @@
                 }
                 if(['wife','mother','mother-in-law'].includes(memberRelationship.value) && memberGender.value.toLowerCase() == 'm'){
                     showError(memberRelationship, 'member_relationship_error_' + employeeId, 'Invalid relationship as per Gender');
+                    isValid = false;
+                }
+
+                if(memberRelationship.value == 'child' && memberDobCount > maxChildAgeDate){
+                    showError(memberDob, 'member_dob_error_' + employeeId, 'Child dob is greater than ' + maxChildAgeDate + ' years old');
                     isValid = false;
                 }
                 allMemberRelationship.push(memberRelationship.value.toLowerCase());
@@ -522,6 +529,13 @@
                 'cursor': enabled ? 'pointer' : 'not-allowed',
                 'pointer-events': enabled ? 'auto' : 'none'
             });
+        }
+
+        function getYearDiffSimple(DOB){
+            let dobDate = new Date(DOB);
+            let today = new Date();
+            let age = today.getFullYear() - dobDate.getFullYear();
+            return age;
         }
     </script>
 </x-app-layout>
